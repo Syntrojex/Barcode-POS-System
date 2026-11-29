@@ -4,93 +4,84 @@ All notable changes to **BarcodeHub** are documented in this file.
 
 ## [3.0.0] — Increment 3: Inventory, Discounts, Reporting & Advanced Billing
 
-### Planned
+### Added
 
-- Add product category management through the GUI, stored in `PCategory.txt`.
-- Use the first two digits of every barcode as the product category.
-- Store the category ID of each product in `Product.txt`.
-- Allow managers to generate barcodes and to add or edit products.
-- Add an inventory view and inventory updates for managers.
-- Update available product quantities with every order.
-- Allow existing orders to be opened and edited; paid orders only within 7 days of payment and after manager approval.
-- Reduce the clicks needed to record an order, put an order on hold, and resume an on-hold order.
-- Extend `Bill.txt` with amount received, balance returned, seasonal discount, special discount, bill date, and bill time.
-- Introduce `BillDetail.txt` to store the product lines of each bill.
-- Introduce `Seasons.txt` for seasonal discounts, and allow managers to add discounts and set them active or inactive.
-- Apply the seasonal discount automatically when the bill date falls within an active season.
-- Support special discounts of up to 8 percent.
-- Print bills as PDF for cashiers and managers.
-- Add management reports: incomplete orders, completed orders, cash sales, all sales, top ten most sold items, and top ten items by remaining stock.
-- Provide separate cashier and manager features in the user interface.
+- Added product category management through the GUI, stored in `PCategory.txt`.
+- Implemented category-based barcode generation using the first two digits of the barcode.
+- Added category IDs to product records in `Product.txt`.
+- Enabled managers to generate barcodes and add or edit products.
+- Added inventory viewing and inventory updates for managers.
+- Implemented automatic stock updates with every order.
+- Added PDF bill printing for cashiers and managers.
+- Introduced `BillDetail.txt` to store individual product lines for each bill.
+- Introduced `Seasons.txt` for seasonal discount management.
+- Enabled managers to add seasonal discounts and activate or deactivate them.
+- Implemented automatic seasonal discounts based on active seasons and bill dates.
+- Added special discounts with a maximum limit of 8%.
+- Added management reports for incomplete orders, completed orders, cash sales, all sales, top ten most sold items, and top ten items by remaining stock.
+- Introduced separate cashier and manager features through the user interface.
 
-### Fixed — editing orders (requirements 3 and 10)
+### Changed
 
-- Editing a paid order now changes **that** order: it keeps its Order ID and Bill ID (and its payment date, so the
-  7-day window does not restart). `OrderDetail.txt`, `Bill.txt` and `BillDetail.txt` are rewritten and stock moves by
-  the difference only. Previously a new order was created and the original was archived.
-- While a paid order is edited, the units it already took count as available, so a low-stock line can be kept or
-  restored.
-- On-hold orders are real orders now: saved in `Order.txt` with status `on-hold`, listed on the Orders page
-  ("On Hold" tab, one-click Resume), kept after a restart, and paid under the same Order ID. The two hard-coded demo
-  held orders were removed.
-- Every payment or edit backs up the five record files first and puts them all back if any step fails.
-- The 7-day edit window counts from the bill (payment) date and time.
-- Removed the stray duplicate `Frontend/src/ui/RecordOrderPage .cpp`, which the build compiled alongside
-  `RecordOrderPage.cpp`.
-- New backend calls: `OrderManager::saveCartToOrder`, `BillRepository::replace`, `BillingService::rebill`;
-  `discardOrder` also accepts on-hold orders. Covered by `tests/order_edit_test.cpp`.
+- Existing orders can now be opened and edited.
+- Paid orders can be edited within 7 days of payment after manager approval.
+- Editing a paid order updates the existing order while retaining its Order ID and Bill ID.
+- Payment date and time are preserved during order edits, ensuring the editing window does not restart.
+- `OrderDetail.txt`, `Bill.txt`, and `BillDetail.txt` are updated when an existing order is edited.
+- Stock adjustments during edits are calculated using quantity differences rather than treating the edited order as a new sale.
+- Previously purchased quantities are considered available when editing a paid order.
+- On-hold orders are saved in `Order.txt` with an `on-hold` status and can be resumed directly from the Orders page.
+- On-hold orders persist after application restarts and can be completed under the same Order ID.
+- Reduced interactions required for recording orders, placing orders on hold, and resuming orders.
+- Extended `Bill.txt` to store amount received, balance returned, seasonal discount, special discount, bill date, and bill time.
+- Updated the Discounts page to reflect the seasonal discount requirements, including date-based configuration and active/inactive status.
+- Prevented overlapping active seasons to ensure a bill date matches at most one active seasonal discount.
+- Removed the unused per-category seasonal discount filter.
+- Improved the Discounts page layout, form scrolling, and table column visibility.
+- Manager edit approvals are now handled through an approval request workflow instead of entering a manager PIN on the cashier screen.
+- Managers can approve or reject edit requests from the Orders page.
+- Edit approval requests are stored in `data/EditRequests.txt` and persist across application restarts.
+- An approved edit request is consumed after the edit is saved or cancelled.
+- Managers can edit paid orders directly without submitting a separate approval request.
 
-### Changed — Discounts page follows requirements 13-15
+### Fixed
 
-- The Discounts page asks only for what `Seasons.txt` stores: start date, end date, discount percentage and isActive.
-  The season name field and column were removed (the requirements have no name, and the file cannot keep one); a
-  season is shown by its dates, e.g. "23 Nov - 30 Nov 2026".
-- Two active seasons may not share a day, so a bill date always matches at most one seasonal discount (requirement 15).
-  An overlapping season can still be saved as inactive.
-- A season with isActive = false shows as INACTIVE (it used to show as SCHEDULED) and has its own filter tab.
-- The seasonal discount applies to the whole bill; an unused per-category filter was removed (amounts are unchanged).
-- Layout: the form scrolls instead of squashing its labels onto the inputs; table columns no longer clip.
-
-### Changed — manager approval is a request the manager accepts (requirement 3)
-
-- A cashier no longer types a manager PIN on the cashier screen. On Orders, "Request edit" on a paid order sends
-  the request with a reason; the button shows "Waiting" until a manager decides.
-- The manager sees "Waiting for your approval" on Orders (and a count on the Orders menu item, plus a notice at
-  sign-in) and clicks Approve or Reject. After approval the cashier's button becomes "Open".
-- One approval allows one edit: it is used up when the edit is saved or cancelled. A rejected request can be sent again.
-- Requests are saved in `data/EditRequests.txt` (`orderId status requestedAt cashier reason decidedAt manager#`),
-  so they survive a restart and are seen by every terminal using the same data folder.
-- A manager editing an order still opens it directly; his approval is recorded the same way.
-- Removed the demo manager ID/PIN check.
+- Fixed paid order editing so that changes apply to the original order instead of creating a new order and archiving the original.
+- Fixed stock handling when editing orders with low-stock products.
+- Removed hard-coded demonstration on-hold orders.
+- Removed the duplicate `Frontend/src/ui/RecordOrderPage .cpp` file that was being compiled alongside `RecordOrderPage.cpp`.
+- Added backup and rollback handling for record files during payment and order editing operations to restore data if a transaction fails.
+- Fixed the seasonal discount status display for inactive seasons.
+- Removed the demo manager ID/PIN validation from the order editing workflow.
 
 ### Development Notes
 
-- Increment 3 builds on the Point of Sale system from Increment 2.
-- Requirements and open design decisions are documented in `Project-Planning/Increment-3.md`.
-- Increment 3 is currently in the planning stage. None of the items listed above are implemented yet.
+- Increment 3 extends the Point of Sale system introduced in Increment 2.
+- Project requirements and design documentation are maintained in `Project-Planning/Increment-3.md`.
+- Increment 3 completes the Inventory, Discounts, Reporting, and Advanced Billing requirements.
 
 ## [2.0.0] — Increment 2: Point of Sale System
 
-### Planned
+### Added
 
-- Introduce a GUI-based Point of Sale (POS) workflow.
-- Implement product management using `Product.txt`.
-- Add product lookup by barcode and product ID.
-- Display product specifications and validate available stock.
-- Integrate camera-based barcode scanning with the POS.
-- Implement cart and order management.
-- Generate unique 8-digit Order IDs.
-- Store order records in `Order.txt`.
-- Store product details and quantities in `OrderDetail.txt`.
-- Implement bill generation and payment calculations.
-- Save generated bills in `Bill.txt`.
-- Support payment modes: cash, card, and wallet.
+- Introduced a GUI-based Point of Sale workflow.
+- Implemented product management using `Product.txt`.
+- Added product lookup by barcode and product ID.
+- Displayed product specifications and validated available stock.
+- Integrated camera-based barcode scanning with the POS.
+- Implemented cart and order management.
+- Generated unique 8-digit Order IDs.
+- Stored order records in `Order.txt`.
+- Stored product details and quantities in `OrderDetail.txt`.
+- Implemented bill generation and payment calculations.
+- Saved generated bills in `Bill.txt`.
+- Added support for cash, card, and wallet payment modes.
 
 ### Development Notes
 
-- Increment 2 extends the existing barcode generator and reader from Increment 1.
-- The system is being developed using modular components to promote separation of responsibilities, reusability, and maintainability.
-- Increment 2 is currently in development.
+- Increment 2 extends the barcode generator and reader introduced in Increment 1.
+- The system uses modular components to promote separation of responsibilities, reusability, and maintainability.
+- Increment 2 completed the core POS workflow.
 
 ## [1.0.0] — Increment 1: Initial Project Setup
 
