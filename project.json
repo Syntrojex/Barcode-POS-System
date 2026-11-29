@@ -5,8 +5,7 @@
     "course": "Introduction to Software Engineering",
     "language": "C++",
     "version": "3.0.0",
-    "current_increment": 3,
-    "status": "In Development"
+    "status": "Completed"
   },
   "development": {
     "methodology": "Incremental Development",
