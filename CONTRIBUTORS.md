@@ -1,4 +1,4 @@
-# Contributors
+<h1 align="center">Contributors</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Project-BarcodeHub-087E8B?style=for-the-badge" />
