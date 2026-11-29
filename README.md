@@ -107,38 +107,21 @@ Each record follows the specified field order and uses `#` as its end-of-record 
 ## 📂 Project Structure
 
 ```text
-Bar-Code-System-CPP/
+Barcode-POS-System/
 │
-├── Backend/
-│   ├── include/
-│   └── src/
+├── .github/                 # GitHub configuration
+├── assets/                  # Application assets and audio
+├── Backend/                 # Backend logic and modules
+├── cmake/                   # Build configuration
+├── data/                    # Application data files and barcodes
+├── Frontend/                # GUI and user interface
+├── Project Planning/        # Increment wise plannings
+├── tests/                   # Automated tests
 │
-├── Frontend/
-│   ├── assets/
-│   ├── include/
-│   └── src/
-│
-├── data/
-│   ├── Product.txt
-│   ├── Order.txt
-│   ├── OrderDetail.txt
-│   ├── Bill.txt
-│   ├── PCategory.txt
-│   ├── BillDetail.txt
-│   └── Seasons.txt
-│
-├── Project-Planning/
-├── tests/
-├── .github/
-│
-├── main.cpp
-├── CMakeLists.txt
-├── CMakePresets.json
-├── project.json
+├── .gitignore
 ├── CHANGELOG.md
 ├── CONTRIBUTORS.md
-├── CONTRIBUTING.md
-├── LICENSE
+├── project.json
 └── README.md
 ```
 
