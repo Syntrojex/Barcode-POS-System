@@ -28,6 +28,7 @@ namespace BarcodeArt
             return QImage();
         const int quiet = moduleWidth * 10; // Code 128 needs at least 10 modules of white on each side
         const int digitsH = withDigits ? moduleWidth * 8 : 0;
+        
         const int w = quiet * 2 + m.size() * moduleWidth;
         const int h = quiet / 2 + barHeight + digitsH + quiet / 2;
         QImage img(w, h, QImage::Format_RGB32);
