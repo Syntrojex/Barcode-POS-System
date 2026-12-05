@@ -61,6 +61,20 @@ namespace
         in >> out;
         return !in.fail() && in.peek() == std::char_traits<char>::eof();
     }
+
+    // Older app builds stored 8-digit product barcodes. Keep those existing
+    // records readable after the catalog moved to 6-digit Code 128 barcodes.
+    // This compatibility path is only for loading; new/edit validation stays strict.
+    bool isLegacyProductRecord(const Product &p)
+    {
+        const std::string &barcode = p.getBarcode();
+        const std::string &category = p.getCategoryId();
+        if (barcode.size() != 8 || category.size() != 2 || category == "00" ||
+            barcode.compare(0, category.size(), category) != 0)
+            return false;
+        return std::all_of(barcode.begin(), barcode.end(), [](unsigned char c)
+                            { return std::isdigit(c); });
+    }
 }
 
 // ======================= ProductParser =======================
@@ -305,7 +319,21 @@ ProductLoadResult ProductFileLoader::loadFrom(std::istream &in) const
         }
         const Product &p = *parsed.product;
 
-        const ValidationReport report = validator_.validate(p);
+        ValidationReport report = validator_.validate(p);
+        if (isLegacyProductRecord(p))
+        {
+            // The old barcode and category rules are intentionally grandfathered
+            // only for records already present in Product.txt. Keep all other
+            // validation errors (ID, name, price, quantity, path, etc.).
+            const std::string legacyBarcodeError = "barcode '" + p.getBarcode() +
+                                                   "' must be 6 digits and cannot start with 0";
+            const std::string legacyCategoryError = "category id '" + p.getCategoryId() +
+                                                    "' must be 2 digits from 10 to 99 (a barcode cannot start with 0)";
+            report.errors.erase(std::remove(report.errors.begin(), report.errors.end(), legacyBarcodeError),
+                                report.errors.end());
+            report.errors.erase(std::remove(report.errors.begin(), report.errors.end(), legacyCategoryError),
+                                report.errors.end());
+        }
         for (const auto &w : report.warnings)
             result.issues.push_back({lineNo, IssueSeverity::Warning, w});
         if (!report.ok())

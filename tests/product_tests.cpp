@@ -45,7 +45,9 @@ int main()
     CHECK(loadText("1 012345 OLP Milk count 100 0 0 5 a.png#\n").products.empty());             // first digit 0 not allowed
     CHECK(loadText("1 091020 OLP Milk count 100 0 0 5 a.png#\n").products.empty());             // category 09 not allowed
     CHECK(loadText("1 4000 OLP Milk count 340 0 10 42 a.png#\n").products.empty());              // barcode not 6 digits
-    CHECK(loadText("1 11010200 OLP Milk count 340 0 10 42 a.png#\n").products.empty());          // 8 digits (old EAN-8)
+    const auto legacy8Digit = loadText("1 01001020 OLP Milk count 340 0 10 42 a.png 01#\n");
+    CHECK(legacy8Digit.products.size() == 1); // older runtime inventory remains readable
+    CHECK(!ProductValidator::standard().validate(legacy8Digit.products.front()).ok()); // new products stay 6-digit only
     CHECK(loadText("1 110102 OLP Milk count -5 0 0 42 a.png#\n").products.empty());            // negative price
     CHECK(loadText("1 110102 OLP Milk count 100 0 150 42 a.png#\n").products.empty());         // discount > price
     CHECK(loadText("0 110102 OLP Milk count 100 0 0 42 a.png#\n").products.empty());           // id 0

@@ -273,12 +273,11 @@ QWidget* RecordOrderPage::buildProductPane()
     auto* cv = new QVBoxLayout(m_cameraPanel);
     cv->setContentsMargins(10, 5, 10, 5);
     m_feed = new CameraFeedWidget;
-    m_feed->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-    m_feed->setFixedHeight(90);
-    cv->addWidget(m_feed);
+    m_feed->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_feed->setMinimumHeight(210);
+    cv->addWidget(m_feed, 1);
     m_cameraPanel->hide();
-    v->addWidget(m_cameraPanel);
-    v->addStretch();
+    v->addWidget(m_cameraPanel, 1);
     return col;
 }
 
