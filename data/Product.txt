@@ -1,14 +1,14 @@
-1 01001020 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/01001020.png 01#
-2 01002140 NBREAD National Whole Wheat Bread count 260.00 18.00 0.00 34 data/barcodes/01002140.png 01#
-3 01003512 TAPALTEA Tapal Danedar Tea 190g count 210.00 15.00 5.00 60 data/barcodes/01003512.png 01#
-4 01004670 DALDA1L Dalda Cooking Oil 1L count 620.00 45.00 20.00 25 data/barcodes/01004670.png 01#
-5 01005127 BASMATI Guard Basmati Rice per kg weight 430.00 0.00 10.00 120 data/barcodes/01005127.png 01#
-6 01006285 SUGAR Fine Sugar per kg weight 155.00 0.00 0.00 200 data/barcodes/01006285.png 01#
-7 01007350 EGGS12 Farm Fresh Eggs Dozen count 390.00 0.00 0.00 4 data/barcodes/01007350.png 01#
-8 01008418 NESTWATR Nestle Pure Life Water 1.5L count 110.00 8.00 0.00 150 data/barcodes/01008418.png 01#
-9 01009569 LAYSCHIP Lays Classic Chips 80g count 90.00 7.00 0.00 6 data/barcodes/01009569.png 01#
-10 01010640 SURFEXL Surf Excel Detergent 1kg count 780.00 55.00 30.00 18 data/barcodes/01010640.png 01#
-11 01011722 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/01011722.png 01#
-12 01012897 LUXSOAP Lux Soap Bar 140g count 150.00 12.00 5.00 75 data/barcodes/01012897.png 01#
-13 01013962 PEPSI225 Pepsi 2.25L count 270.00 21.00 0.00 9 data/barcodes/01013962.png 01#
-14 01014037 SHAN Shan Biryani Masala 50g count 120.00 9.00 0.00 48 data/barcodes/01014037.png 01#
+1 110102 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/110102.png 11#
+2 110214 NBREAD National Whole Wheat Bread count 260.00 18.00 0.00 34 data/barcodes/110214.png 11#
+3 110351 TAPALTEA Tapal Danedar Tea 190g count 210.00 15.00 5.00 60 data/barcodes/110351.png 11#
+4 110467 DALDA1L Dalda Cooking Oil 1L count 620.00 45.00 20.00 25 data/barcodes/110467.png 11#
+5 110512 BASMATI Guard Basmati Rice per kg weight 430.00 0.00 10.00 120 data/barcodes/110512.png 11#
+6 110628 SUGAR Fine Sugar per kg weight 155.00 0.00 0.00 200 data/barcodes/110628.png 11#
+7 110735 EGGS12 Farm Fresh Eggs Dozen count 390.00 0.00 0.00 4 data/barcodes/110735.png 11#
+8 110841 NESTWATR Nestle Pure Life Water 1.5L count 110.00 8.00 0.00 150 data/barcodes/110841.png 11#
+9 110956 LAYSCHIP Lays Classic Chips 80g count 90.00 7.00 0.00 6 data/barcodes/110956.png 11#
+10 111064 SURFEXL Surf Excel Detergent 1kg count 780.00 55.00 30.00 18 data/barcodes/111064.png 11#
+11 111172 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/111172.png 11#
+12 111289 LUXSOAP Lux Soap Bar 140g count 150.00 12.00 5.00 75 data/barcodes/111289.png 11#
+13 111396 PEPSI225 Pepsi 2.25L count 270.00 21.00 0.00 9 data/barcodes/111396.png 11#
+14 111403 SHAN Shan Biryani Masala 50g count 120.00 9.00 0.00 48 data/barcodes/111403.png 11#

@@ -44,6 +44,7 @@ add_library(product_core STATIC
     Backend/src/product/ProductStorage.cpp
     Backend/src/product/ProductValidation.cpp
     Backend/src/product/CategoryStorage.cpp
+    Backend/src/product/Code128.cpp
 )
 
 target_include_directories(product_core PUBLIC
@@ -123,6 +124,9 @@ add_library(scanner_core STATIC
 target_include_directories(scanner_core PUBLIC
     Backend/include/scanner
 )
+
+# the decoder reads Code 128 with the same symbol table the product module uses to draw it
+target_link_libraries(scanner_core PUBLIC product_core)
 
 # ============================================================
 # BACKEND TESTS

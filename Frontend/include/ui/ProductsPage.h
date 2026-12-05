@@ -22,7 +22,7 @@ public slots:
 public:
 signals:
     void toast(const QString &message);
-    void addToOrder(const QString &ean);
+    void addToOrder(const QString &scannedCode);
 
 private:
     void rebuild();

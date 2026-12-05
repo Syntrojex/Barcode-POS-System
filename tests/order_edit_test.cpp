@@ -17,8 +17,8 @@ int main() {
     fs::create_directories(dir);
     bh::order::OrderManager orders(dir / "Order.txt", dir / "OrderDetail.txt");
     bh::billing::BillRepository bills(dir / "Bill.txt");
-    Product milk(1, "01001020", "MILK", "Fresh Milk", MeasurementUnit::Count, 250, 12.5, 10, 50, "-");
-    Product bread(2, "01002140", "BREAD", "Bread", MeasurementUnit::Count, 100, 0, 0, 50, "-");
+    Product milk(1, "110102", "MILK", "Fresh Milk", MeasurementUnit::Count, 250, 12.5, 10, 50, "-");
+    Product bread(2, "110214", "BREAD", "Bread", MeasurementUnit::Count, 100, 0, 0, 50, "-");
     bh::billing::BillingService service(orders, bills, [&](const std::string& id, bh::order::ProductSnapshot& out) {
         if (id == "1") { out = bh::integration::toSnapshot(milk); return true; }
         if (id == "2") { out = bh::integration::toSnapshot(bread); return true; }

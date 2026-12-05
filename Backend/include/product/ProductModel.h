@@ -1,6 +1,6 @@
 #pragma once
 // ProductModel: the core data type (Product) plus small helpers it needs
-// (measurement unit, PKR money formatting, EAN-8 barcode checks) and the
+// (measurement unit, PKR money formatting) and the
 // classes that turn a Product into human-readable text.
 #include <string>
 #include <utility>
@@ -17,13 +17,6 @@ bool parseMeasurementUnit(const std::string &text, MeasurementUnit &out);
 
 // ---------- Money ----------
 std::string formatPKR(double amount);
-
-// ---------- EAN-8 barcode helpers ----------
-namespace ean8
-{
-    bool isEightDigits(const std::string &code);
-    bool hasValidCheckDigit(const std::string &code);
-}
 
 // ---------- Product ----------
 class Product

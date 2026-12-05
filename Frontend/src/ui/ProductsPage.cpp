@@ -92,7 +92,7 @@ void ProductsPage::rebuild()
         const int limit = st.settings().lowStockThreshold;
         m_table->setItem(r, 0, item(QString::number(p.id)));
         m_table->setItem(r, 1, item(p.sku, Qt::AlignLeft | Qt::AlignVCenter, "#004ac6", true));
-        m_table->setItem(r, 2, item(p.ean));
+        m_table->setItem(r, 2, item(p.barcode));
         auto* name = item(p.name, Qt::AlignLeft | Qt::AlignVCenter, "", true);
         name->setToolTip(p.name);
         m_table->setItem(r, 3, name);
@@ -109,7 +109,7 @@ void ProductsPage::rebuild()
         cl->setContentsMargins(0, 0, 4, 0);
         cl->setSpacing(6);
         cl->addWidget(d);
-        const QString ean = p.ean;
+        const QString scannedCode = p.barcode;
         const int pid = p.id;
         if (RolePolicy::canEditCatalogue(m_role)) // manager: edit the product in the same dialog as "New Product"
         {
@@ -131,8 +131,8 @@ void ProductsPage::rebuild()
             auto* b = W::button("Add", "mini");
             b->setEnabled(p.stock > 0);
             cl->addWidget(b);
-            connect(b, &QPushButton::clicked, this, [this, ean]
-                { emit addToOrder(ean); });
+            connect(b, &QPushButton::clicked, this, [this, scannedCode]
+                { emit addToOrder(scannedCode); });
         }
         cl->addStretch();
         m_table->setCellWidget(r, 10, cell);

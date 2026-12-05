@@ -23,7 +23,7 @@ ProductInfo ProductInfo::from(const Product& p, const QString& rootDir)
     ProductInfo i;
     i.id = p.getProductID();
     i.sku = QString::fromStdString(p.getAcronym());
-    i.ean = QString::fromStdString(p.getBarcode());
+    i.barcode = QString::fromStdString(p.getBarcode());
     i.name = QString::fromStdString(p.getProductName());
     i.unit = QString::fromStdString(p.getMeasurementUnitName());
     i.price = p.getUnitPrice();
@@ -728,8 +728,8 @@ namespace
     {
         MeasurementUnit unit = MeasurementUnit::Count;
         parseMeasurementUnit(p.unit.toStdString(), unit);
-        const QString category = p.categoryId.isEmpty() ? p.ean.left(2) : p.categoryId;
-        return Product(p.id, p.ean.toStdString(), p.sku.toStdString(), p.name.toStdString(), unit, p.price, p.tax,
+        const QString category = p.categoryId.isEmpty() ? p.barcode.left(2) : p.categoryId;
+        return Product(p.id, p.barcode.toStdString(), p.sku.toStdString(), p.name.toStdString(), unit, p.price, p.tax,
                        p.discount, p.stock, barcodeFile.toStdString(), category.toStdString());
     }
 }
@@ -746,8 +746,8 @@ int AppState::nextSerial(const QString& categoryId) const
 {
     int maxSerial = 0;
     for (const auto& p : m_products)
-        if (p.ean.size() == 8 && p.ean.left(2) == categoryId)
-            maxSerial = qMax(maxSerial, p.ean.mid(2, 5).toInt());
+        if (p.barcode.size() == 6 && p.barcode.left(2) == categoryId)
+            maxSerial = qMax(maxSerial, p.barcode.mid(2, 4).toInt()); // "110102" -> serial 102
     return maxSerial + 1;
 }
 
@@ -756,12 +756,12 @@ QString AppState::nextBarcode(const QString& categoryId) const
     if (categoryId.size() != 2)
         return QString();
     int serial = nextSerial(categoryId);
-    while (serial <= 99999)
+    while (serial <= 9999) // 4-digit serial: up to 9999 products per category
     {
         const QString code = BarcodeArt::makeCode(categoryId, serial);
         bool taken = false;
         for (const auto& p : m_products)
-            if (p.ean == code) { taken = true; break; }
+            if (p.barcode == code) { taken = true; break; }
         if (!taken)
             return code;
         ++serial;
@@ -784,12 +784,12 @@ QString AppState::validateProduct(const ProductInfo& p, bool isNew) const
         return "Product name is required.";
     if (p.sku.trimmed().isEmpty())
         return "Acronym is required.";
-    if (p.ean.isEmpty())
+    if (p.barcode.isEmpty())
         return "Generate a barcode first.";
-    const QString category = p.categoryId.isEmpty() ? p.ean.left(2) : p.categoryId;
+    const QString category = p.categoryId.isEmpty() ? p.barcode.left(2) : p.categoryId;
     if (!UiStore::instance().category(category))
         return QString("Category %1 is not in PCategory.txt. Add it on the Categories page first.").arg(category);
-    const Product candidate = toProduct(p, "data/barcodes/" + p.ean + ".png");
+    const Product candidate = toProduct(p, "data/barcodes/" + p.barcode + ".png");
     const ValidationReport report = ProductValidator::standard().validate(candidate);
     if (!report.ok())
         return QString::fromStdString(report.errors.front());
@@ -797,8 +797,8 @@ QString AppState::validateProduct(const ProductInfo& p, bool isNew) const
     {
         if (!isNew && o.id == p.id)
             continue;
-        if (o.ean == p.ean)
-            return QString("Barcode %1 already belongs to \"%2\".").arg(p.ean, o.name);
+        if (o.barcode == p.barcode)
+            return QString("Barcode %1 already belongs to \"%2\".").arg(p.barcode, o.name);
         if (o.sku.compare(p.sku, Qt::CaseInsensitive) == 0)
             return QString("Acronym %1 is already used by \"%2\".").arg(p.sku.toUpper(), o.name);
     }
@@ -843,9 +843,9 @@ bool AppState::addProduct(ProductInfo& p, QString* error)
         if (error) *error = problem;
         return false;
     }
-    const QString rel = "data/barcodes/" + p.ean + ".png";
+    const QString rel = "data/barcodes/" + p.barcode + ".png";
     QString imgError;
-    if (!BarcodeArt::savePng(p.ean, QDir(m_root).filePath(rel), &imgError))
+    if (!BarcodeArt::savePng(p.barcode, QDir(m_root).filePath(rel), &imgError))
     {
         if (error) *error = imgError;
         return false;

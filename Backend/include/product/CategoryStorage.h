@@ -6,7 +6,8 @@
 //     categoryId categoryName categoryAcronym#
 //     10 Dairy & Milk Products DAI#
 //
-// - categoryId : 2 digits (01 to 99). It becomes the first two digits of every barcode in this category.
+// - categoryId : 2 digits (10 to 99). It becomes the first two digits of every 6-digit barcode in this category,
+//                so it cannot start with 0.
 // - categoryName : may contain spaces (it is every word between the id and the acronym).
 // - categoryAcronym : one word.
 #include <string>
