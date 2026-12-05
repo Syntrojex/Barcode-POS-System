@@ -43,9 +43,9 @@ namespace
         if (!products.open(QIODevice::WriteOnly | QIODevice::Truncate))
             return false;
         products.write(
-            "1 01001020 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/01001020.png#\n"
-            "2 01002140 NBREAD National Whole Wheat Bread count 260.00 18.00 0.00 34 data/barcodes/01002140.png#\n"
-            "11 01011722 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/01011722.png#\n");
+            "1 110102 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/110102.png#\n"
+            "2 110214 NBREAD National Whole Wheat Bread count 260.00 18.00 0.00 34 data/barcodes/110214.png#\n"
+            "11 111172 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/111172.png#\n");
         products.close();
 
         for (const char *emptyName : {"Order.txt", "OrderDetail.txt", "Bill.txt", "Seasons.txt"})
@@ -83,8 +83,8 @@ void ScanAudioTests::initTestCase()
 
     auto &appState = AppState::instance();
     QCOMPARE(appState.products().size(), 3);
-    QVERIFY(appState.findByCode("01001020").has_value());
-    QVERIFY(!appState.findByCode("96385074").has_value());
+    QVERIFY(appState.findByCode("110102").has_value());
+    QVERIFY(!appState.findByCode("963850").has_value());
 }
 
 void ScanAudioTests::wavAssetAndToneCharacteristics()
@@ -190,29 +190,29 @@ void ScanAudioTests::cashierScanWorkflowIntegration()
     settings.beepOnScan = true;
     settings.autoAddScans = false;
     audio.resetDebounce();
-    emit feed->barcodeDetected("01001020");
+    emit feed->barcodeDetected("110102");
     QCOMPARE(audioSpy.count(), 1);
     QCOMPARE(payable->text(), QString("PKR 0.00"));
 
     // 2. Unknown EAN detected by camera -> NO beep
     QTest::qWait(170);
-    emit feed->barcodeDetected("96385074");
+    emit feed->barcodeDetected("963850");
     QCOMPARE(audioSpy.count(), 1);
 
     // 3. Repeated rapid barcode trigger -> duplicate suppressed (no spam)
     audio.resetDebounce();
-    emit feed->barcodeDetected("01001020");
-    emit feed->barcodeDetected("01001020");
+    emit feed->barcodeDetected("110102");
+    emit feed->barcodeDetected("110102");
     QCOMPARE(audioSpy.count(), 2);
 
     // 4. Next scan after cooldown -> audible again
     QTest::qWait(170);
-    emit feed->barcodeDetected("01002140");
+    emit feed->barcodeDetected("110214");
     QCOMPARE(audioSpy.count(), 3);
 
     // 5. USB scanner / manual barcode submission via Enter -> 1 beep and clears input
     QTest::qWait(170);
-    manual->setText("01001020");
+    manual->setText("110102");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(audioSpy.count(), 4);
     QVERIFY(manual->text().isEmpty());
@@ -222,32 +222,32 @@ void ScanAudioTests::cashierScanWorkflowIntegration()
     manual->setText("");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(audioSpy.count(), 4);
-    manual->setText("99999999");
+    manual->setText("999999");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(audioSpy.count(), 4);
 
     // 7. Navigation from Products / Scanner page calling showCode(..., true) -> silent
     QTest::qWait(170);
-    page.showCode("01001020", true);
+    page.showCode("110102", true);
     QCOMPARE(audioSpy.count(), 4);
 
     // 8. Auto-add enabled: out-of-stock item blocked -> silent; in-stock item added -> audible + cart updated
     settings.autoAddScans = true;
     QTest::qWait(170);
-    emit feed->barcodeDetected("01011722");
+    emit feed->barcodeDetected("111172");
     QCOMPARE(audioSpy.count(), 4);
     QCOMPARE(payable->text(), QString("PKR 0.00"));
 
     QTest::qWait(170);
-    emit feed->barcodeDetected("01001020");
+    emit feed->barcodeDetected("110102");
     QCOMPARE(audioSpy.count(), 5);
     QCOMPARE(payable->text(), QString("PKR 330.00"));
 
     // 9. Beep disabled in settings -> both camera and USB/manual scan stay silent
     settings.beepOnScan = false;
     QTest::qWait(170);
-    emit feed->barcodeDetected("01002140");
-    manual->setText("01002140");
+    emit feed->barcodeDetected("110214");
+    manual->setText("110214");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(audioSpy.count(), 5);
 
@@ -260,7 +260,7 @@ void ScanAudioTests::cashierScanWorkflowIntegration()
     QVERIFY(!Theme::styleSheet().isEmpty());
     settings.beepOnScan = true;
     QTest::qWait(170);
-    manual->setText("01001020");
+    manual->setText("110102");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(audioSpy.count(), 6);
     Theme::setDark(originalDark);

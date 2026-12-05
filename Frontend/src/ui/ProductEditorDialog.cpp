@@ -111,7 +111,7 @@ namespace Dialogs
 
         auto *catBox = new QComboBox;
         catBox->setMinimumHeight(38);
-        const QString curCat = cur.categoryId.isEmpty() ? cur.ean.left(2) : cur.categoryId;
+        const QString curCat = cur.categoryId.isEmpty() ? cur.barcode.left(2) : cur.categoryId;
         for (const auto &c : store.categories())
             catBox->addItem(c.id + "  ·  " + c.name, c.id); // the Category Id becomes the barcode prefix
         if (!isNew && catBox->findData(curCat) < 0 && curCat.size() == 2)
@@ -210,10 +210,10 @@ namespace Dialogs
         d.body()->addWidget(errLbl);
 
         // ------------------------------------------------ behaviour
-        QString code = isNew ? QString() : cur.ean;
+        QString code = isNew ? QString() : cur.barcode;
         auto showCode = [&]
         {
-            const bool have = code.size() == 8;
+            const bool have = code.size() == 6;
             codeLbl->setText(have ? code : "--------");
             const Category *c = store.category(have ? code.left(2) : catBox->currentData().toString());
             catLbl->setText(have ? "Starts with category " + code.left(2) + (c ? " (" + c->name + ")" : QString()) : QString());
@@ -248,7 +248,7 @@ namespace Dialogs
         QObject::connect(catBox, qOverload<int>(&QComboBox::currentIndexChanged), &d, [&](int) { generate(); });
         QObject::connect(sheet, &QPushButton::clicked, &d, [&]
                          {
-            if (code.size() == 8)
+            if (code.size() == 6)
                 saveLabelSheet(&d, code, name->text().trimmed().isEmpty() ? acr->text() : name->text().trimmed()); });
 
         auto *cancel = W::button("Cancel", "flat");
@@ -269,7 +269,7 @@ namespace Dialogs
             p.tax = tax->value();
             p.discount = disc->value();
             p.stock = stock->value();
-            p.ean = code;
+            p.barcode = code;
             p.categoryId = code.left(2); // requirement 2: the Category Id is stored in Product.txt
             QString err;
             const bool ok = isNew ? app.addProduct(p, &err) : app.updateProduct(p, &err);

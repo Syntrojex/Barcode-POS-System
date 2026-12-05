@@ -1,5 +1,6 @@
 // Unit tests for the barcode decoder (pure C++, no camera): pictures are drawn in memory.
 #include "decoder.h"
+#include "product/Code128.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -8,20 +9,28 @@
 static int failures = 0;
 #define CHECK(c) do { if (!(c)) { std::printf("FAILED line %d: %s\n", __LINE__, #c); ++failures; } } while (0)
 
-static std::string modulesFor(const std::string &d)
+// Module pattern of a product barcode; `badChecksum` replaces the checksum symbol with a wrong one.
+static std::string modulesFor(const std::string &digits, bool badChecksum = false)
 {
-    std::string m = "101";
-    for (int i = 0; i < 4; ++i) m += Decoder::patterns[d[i] - '0'];
-    m += "01010";
-    for (int i = 4; i < 8; ++i)
-        for (const char *p = Decoder::patterns[d[i] - '0']; *p; ++p) m += (*p == '1') ? '0' : '1';
-    return m + "101";
+    if (!badChecksum)
+        return code128::modules(digits);
+    std::string m;
+    auto add = [&m](int value) {
+        bool bar = true;
+        for (const char *w = code128::widths(value); *w; ++w, bar = !bar) m += std::string(*w - '0', bar ? '1' : '0');
+    };
+    add(code128::kStartC);
+    for (int i = 0; i < 6; i += 2) add((digits[i] - '0') * 10 + (digits[i + 1] - '0'));
+    add((code128::checksum(digits) + 1) % 103); // wrong on purpose
+    add(code128::kStop);
+    return m;
 }
 
 // Draw the barcode `scale` pixels per module, with quiet zones, inside a larger picture.
-static GrayImage draw(const std::string &digits, int scale, int margin, bool upsideDown = false, bool sideways = false, int noise = 0)
+static GrayImage draw(const std::string &digits, int scale, int margin, bool upsideDown = false, bool sideways = false,
+                      int noise = 0, bool badChecksum = false, int inkSpread = 0)
 {
-    std::string m = modulesFor(digits);
+    std::string m = modulesFor(digits, badChecksum);
     if (upsideDown) m.assign(m.rbegin(), m.rend());
     const int w = static_cast<int>(m.size()) * scale + 2 * margin, h = 120;
     GrayImage g;
@@ -31,8 +40,13 @@ static GrayImage draw(const std::string &digits, int scale, int margin, bool ups
     std::srand(7);
     for (int x = 0; x < w; ++x)
     {
-        const int mi = (x - margin) / scale;
-        const bool dark = x >= margin && mi >= 0 && mi < static_cast<int>(m.size()) && m[static_cast<std::size_t>(mi)] == '1';
+        auto isBar = [&](int px) {
+            const int mi = (px - margin) / scale;
+            return px >= margin && mi >= 0 && mi < static_cast<int>(m.size()) && m[static_cast<std::size_t>(mi)] == '1';
+        };
+        bool dark = isBar(x);
+        for (int k = 1; k <= inkSpread && !dark; ++k) // printed bars that came out a little too thick
+            dark = isBar(x - k);
         for (int y = 20; y < 100; ++y)
         {
             int v = dark ? 20 : 235;
@@ -49,28 +63,42 @@ int main()
 {
     Decoder d;
     std::string out;
-    CHECK(Decoder::hasValidCheckDigit("40001029"));
-    CHECK(!Decoder::hasValidCheckDigit("40001028"));
 
-    for (const char *code : {"40001029", "40002149", "40003511", "96385074", "00000000"})
+    // ---- the Code 128 table and rules
+    for (int v = 0; v < 106; ++v)
     {
-        if (!Decoder::hasValidCheckDigit(code)) continue;
-        CHECK(d.decodeCropping(draw(code, 3, 20), out) && out == code);
-        CHECK(d.decodeCropping(draw(code, 2, 30), out) && out == code);
-        CHECK(d.decodeCropping(draw(code, 5, 10), out) && out == code);
-        CHECK(d.decodeCropping(draw(code, 3, 20, true), out) && out == code);        // upside down
-        CHECK(d.decodeCropping(draw(code, 3, 20, false, true), out) && out == code); // sideways
-        CHECK(d.decodeCropping(draw(code, 4, 20, false, false, 18), out) && out == code); // camera noise
+        int sum = 0;
+        for (const char *w = code128::widths(v); *w; ++w) sum += *w - '0';
+        CHECK(sum == 11 && code128::valueOf(code128::widths(v)) == v); // every symbol is 11 modules, all different
+    }
+    CHECK(std::string(code128::widths(code128::kStartC)) == "211232");
+    CHECK(code128::checksum("110102") == (105 + 1 * 11 + 2 * 1 + 3 * 2) % 103); // = 21
+    CHECK(code128::modules("110102").size() == 68);                             // 5 symbols x 11 + stop 13
+    CHECK(code128::isProductBarcode("110102") && code128::isProductBarcode("999999"));
+    CHECK(!code128::isProductBarcode("012345"));   // first digit cannot be 0
+    CHECK(!code128::isProductBarcode("12345") && !code128::isProductBarcode("1234567") && !code128::isProductBarcode("12a456"));
+    CHECK(code128::modules("012345").empty());
+
+    // ---- reading drawn barcodes
+    for (const char *code : {"110102", "100001", "999999", "405060", "730000", "111111"})
+    {
+        CHECK(d.decodeCropping(draw(code, 3, 30), out) && out == code);
+        CHECK(d.decodeCropping(draw(code, 2, 40), out) && out == code);
+        CHECK(d.decodeCropping(draw(code, 5, 30), out) && out == code);
+        CHECK(d.decodeCropping(draw(code, 3, 30, true), out) && out == code);        // upside down
+        CHECK(d.decodeCropping(draw(code, 3, 30, false, true), out) && out == code); // sideways
+        CHECK(d.decodeCropping(draw(code, 4, 30, false, false, 18), out) && out == code); // camera noise
+        CHECK(d.decodeCropping(draw(code, 4, 30, false, false, 0, false, 1), out) && out == code); // thick bars
     }
     // barcode only in the lower part of the picture: found when the aiming line is moved onto it
     {
-        GrayImage g = draw("40001029", 3, 20);
+        GrayImage g = draw("110102", 3, 30);
         for (int y = 0; y < 60; ++y)                       // blank out the top half of the bars
             for (int x = 0; x < g.width; ++x) g.pixels[static_cast<std::size_t>(y) * g.width + x] = 235;
-        CHECK(d.decodeCropping(g, out, 0.8) && out == "40001029");
+        CHECK(d.decodeCropping(g, out, 0.8) && out == "110102");
     }
-    // wrong check digit: not accepted, but reported
-    CHECK(!d.decodeCropping(draw("40001028", 3, 20), out));
+    // wrong Code 128 checksum: not accepted, but reported
+    CHECK(!d.decodeCropping(draw("110102", 3, 30, false, false, 0, true), out));
     CHECK(d.isBadCheck());
     // blank picture
     GrayImage blank; blank.width = 200; blank.height = 100; blank.pixels.assign(20000, 200);

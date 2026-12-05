@@ -52,7 +52,7 @@ public:
     const QVector<Category> &categories() const { return m_categories; }
     const Category *category(const QString &id) const;
     int productCount(const QString &id) const; // products whose barcode starts with this id (from Product.txt)
-    QString rangeText(const QString &id) const; // "10000000 - 10999999"
+    QString rangeText(const QString &id) const; // "100001 - 109999"
     QStringList freeIds(int n = 3) const;       // unused ids from 10 to 99, e.g. {"80","85","90"}
     // Empty string when valid; otherwise the message to show (e.g. the "already in use" validation error).
     QString validateCategory(const QString &id, const QString &name, const QString &acronym,

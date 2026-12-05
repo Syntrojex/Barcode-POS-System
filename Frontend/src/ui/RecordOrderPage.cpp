@@ -110,13 +110,13 @@ RecordOrderPage::RecordOrderPage(QWidget* parent) : QWidget(parent)
 
     ScanAudio::instance().warmUp();
 
-    connect(&AppState::instance(), &AppState::scanned, this, [this](const QString& ean)
-        { processBarcode(ean, true, true); });
-    connect(m_feed, &CameraFeedWidget::barcodeDetected, this, [this](const QString& ean) {
-        const auto product = AppState::instance().findByCode(ean);
-        if (product) m_feed->showResult(ean + "  -  " + product->name, true);
-        else m_feed->showResult(ean + "  -  not in Product.txt", false);
-        AppState::instance().emitScan(ean);
+    connect(&AppState::instance(), &AppState::scanned, this, [this](const QString& scannedCode)
+        { processBarcode(scannedCode, true, true); });
+    connect(m_feed, &CameraFeedWidget::barcodeDetected, this, [this](const QString& scannedCode) {
+        const auto product = AppState::instance().findByCode(scannedCode);
+        if (product) m_feed->showResult(scannedCode + "  -  " + product->name, true);
+        else m_feed->showResult(scannedCode + "  -  not in Product.txt", false);
+        AppState::instance().emitScan(scannedCode);
         });
     connect(m_feed, &CameraFeedWidget::scanError, this, [this](const QString& error)
         {
@@ -385,7 +385,7 @@ void RecordOrderPage::quickLookup()
 {
     QStringList items;
     for (const auto& p : AppState::instance().products())
-        items << QString("%1  -  %2").arg(p.ean, p.name);
+        items << QString("%1  -  %2").arg(p.barcode, p.name);
     bool ok = false;
     const QString pick = QInputDialog::getItem(this, "Browse products", "Choose a product:", items, 0, false, &ok);
     if (ok)
@@ -413,12 +413,12 @@ void RecordOrderPage::processBarcode(const QString& codeIn, bool fromScanner, bo
         emit toast("No product found for \"" + code + "\"");
         return;
     }
-    m_feed->setCode(p->ean);
+    m_feed->setCode(p->barcode);
     setPreview(p);
     m_manual->clear();
     // A camera scan, or a complete barcode typed / sent by a USB scanner (which "types" the code and presses
     // Enter), goes straight into the cart. Typing a product ID or acronym only shows it, to check before adding.
-    if ((fromScanner || code == p->ean) && AppState::instance().settings().autoAddScans)
+    if ((fromScanner || code == p->barcode) && AppState::instance().settings().autoAddScans)
     {
         if (!addToCart(*p))
             return;
@@ -486,7 +486,7 @@ QVector<QPair<QString, int>> RecordOrderPage::addScannedBatch(const QVector<QPai
 
     if (lastAdded)
     {
-        m_feed->setCode(lastAdded->ean);
+        m_feed->setCode(lastAdded->barcode);
         setPreview(lastAdded);
         m_manual->clear();
         rebuildTable();
@@ -535,7 +535,7 @@ void RecordOrderPage::setPreview(const std::optional<ProductInfo>& p)
     }
     m_pName->setFullText(p->name);
     m_pPrice->setText(W::money(p->price));
-    m_pMeta->setText(QString("%1  •  %2").arg(p->ean, p->unit));
+    m_pMeta->setText(QString("%1  •  %2").arg(p->barcode, p->unit));
     m_pMeta->setToolTip(QString("Tax %1 · Discount %2").arg(W::money(p->tax), W::money(p->discount)));
     const bool low = p->stock <= AppState::instance().settings().lowStockThreshold;
     m_pStock->setText(QString("%1 in stock").arg(p->stock));

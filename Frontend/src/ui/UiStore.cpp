@@ -59,7 +59,7 @@ static QString categoryColor(const QString &id)
     return colors[id.toInt() % 4];
 }
 
-// Insertion sort: puts the categories in order of their id ("01", "10", "20", ...).
+// Insertion sort: puts the categories in order of their id ("10", "11", "20", ...).
 static void sortById(QVector<Category> &list)
 {
     for (int i = 1; i < list.size(); i++)
@@ -94,7 +94,7 @@ void UiStore::loadCategories()
     if (!repo.exists())
     {
         // First run: there is no PCategory.txt yet, so create it with a starting set of categories.
-        m_categories.push_back({"01", "General Store", "GEN", ""});
+        m_categories.push_back({"11", "General Store", "GEN", ""});
         m_categories.push_back({"10", "Dairy & Milk Products", "DAI", ""});
         m_categories.push_back({"20", "Bakery & Fresh Bread", "BAK", ""});
         m_categories.push_back({"30", "Beverages & Tea", "BEV", ""});
@@ -178,7 +178,7 @@ int UiStore::productCount(const QString &id) const
     {
         QString productCategory = products[i].categoryId;
         if (productCategory == "")
-            productCategory = products[i].ean.left(2); // older products: take it from the barcode
+            productCategory = products[i].barcode.left(2); // older products: take it from the barcode
         if (productCategory == id)
             count++;
     }
@@ -187,7 +187,7 @@ int UiStore::productCount(const QString &id) const
 
 QString UiStore::rangeText(const QString &id) const
 {
-    return id + "000000 - " + id + "999999";
+    return id + "0001 - " + id + "9999"; // 4-digit serial after the Category Id
 }
 
 // Suggests up to n ids that are not used yet (10, then every 5th: 15, 20, ...).
@@ -214,8 +214,8 @@ QString UiStore::validateCategory(const QString &id, const QString &name, const 
     const QString acr = acronym.trimmed();
     if (!isTwoDigits(id))
         return "Category ID must be exactly 2 digits.";
-    if (id == "00")
-        return "Category ID 00 is not allowed (barcodes cannot start with 00). Use 01 to 99.";
+    if (id[0] == '0')
+        return "Category ID cannot start with 0 (it is the start of every barcode). Use 10 to 99.";
     const Category *existing = category(id);
     if (existing != nullptr && id != ignoreId)
     {

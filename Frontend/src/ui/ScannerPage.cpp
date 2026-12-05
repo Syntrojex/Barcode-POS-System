@@ -71,9 +71,9 @@ namespace
 
         auto *top = new ElidedLineLabel(entry.product.name, nullptr, QStringLiteral("font-weight:700; font-size:13px;"));
         const QString subtitle = entry.product.stock <= 0
-            ? QString("%1  •  %2  •  Out of stock").arg(entry.product.ean, W::money(entry.product.price))
+            ? QString("%1  •  %2  •  Out of stock").arg(entry.product.barcode, W::money(entry.product.price))
             : QString("%1  •  %2  •  Line %3")
-                  .arg(entry.product.ean,
+                  .arg(entry.product.barcode,
                        W::money(entry.product.price),
                        W::money(unitGrossWithTax(entry.product) * entry.qty));
         auto *bottom = new ElidedLineLabel(
@@ -92,7 +92,7 @@ ScannerPage::ScannerPage(QWidget *parent) : QWidget(parent)
     QVBoxLayout *root;
     pageShell(this, root);
     root->setSpacing(8);
-    root->addWidget(sectionHeader({}, "Barcode Scanner", "Scan EAN-8 products using the camera or manual lookup."));
+    root->addWidget(sectionHeader({}, "Barcode Scanner", "Scan Code 128 product barcodes with the camera, or look one up by hand."));
     auto *h = new QHBoxLayout;
     h->setSpacing(8);
 
@@ -128,7 +128,7 @@ ScannerPage::ScannerPage(QWidget *parent) : QWidget(parent)
     auto *mr = new QHBoxLayout;
     m_manual = new QLineEdit;
     m_manual->setObjectName("scannerManualInput");
-    m_manual->setPlaceholderText("Enter an 8-digit EAN");
+    m_manual->setPlaceholderText("Enter a 6-digit barcode");
     m_manual->setAccessibleName("Manual barcode entry");
     m_manual->setClearButtonEnabled(true);
     m_manual->setMaxLength(12);
@@ -281,7 +281,7 @@ ScannerPage::ScannerPage(QWidget *parent) : QWidget(parent)
         {
             for (auto &e : m_entries)
             {
-                if (const auto latest = AppState::instance().findByCode(e.product.ean))
+                if (const auto latest = AppState::instance().findByCode(e.product.barcode))
                 {
                     e.product = *latest;
                     if (e.product.stock <= 0)
@@ -318,14 +318,14 @@ void ScannerPage::recordScan(const ProductInfo &p)
 
 bool ScannerPage::show(const ProductInfo &p)
 {
-    m_feed->setCode(p.ean);
-    m_lastEan = p.ean;
+    m_feed->setCode(p.barcode);
+    m_lastBarcode = p.barcode;
     m_lastId = p.id;
 
     int existingIndex = -1;
     for (int i = 0; i < m_entries.size(); ++i)
     {
-        if (m_entries[i].product.id == p.id && m_entries[i].product.ean == p.ean)
+        if (m_entries[i].product.id == p.id && m_entries[i].product.barcode == p.barcode)
         {
             existingIndex = i;
             break;
@@ -427,7 +427,7 @@ void ScannerPage::rebuildChecklist()
 
     if (m_entries.isEmpty())
     {
-        m_lastEan.clear();
+        m_lastBarcode.clear();
         m_lastId = 0;
         m_last->setText("No scans yet");
         m_productDetails->clear();
@@ -535,11 +535,11 @@ void ScannerPage::setRowSelected(int row)
     if (row < 0 || row >= m_entries.size())
         return;
     const auto &p = m_entries[row].product;
-    m_lastEan = p.ean;
+    m_lastBarcode = p.barcode;
     m_lastId = p.id;
     m_last->setText(p.name);
     m_productDetails->setText(QString("%1  ·  %2  ·  %3 in stock")
-                                  .arg(p.ean, W::money(p.price)).arg(p.stock));
+                                  .arg(p.barcode, W::money(p.price)).arg(p.stock));
     m_describe->setEnabled(p.id > 0);
 }
 
@@ -572,7 +572,7 @@ void ScannerPage::sendCheckedToOrder()
     for (const auto &e : m_entries)
     {
         if (e.checked && e.qty > 0 && e.product.stock > 0)
-            batch.push_back({e.product.ean, e.qty});
+            batch.push_back({e.product.barcode, e.qty});
     }
 
     if (batch.isEmpty())
@@ -589,7 +589,7 @@ void ScannerPage::removeTransferredItems(const QVector<QPair<QString, int>> &ite
     for (const auto &item : items)
     {
         const auto entry = std::find_if(m_entries.begin(), m_entries.end(), [&item](const ScanEntry &candidate)
-            { return candidate.product.ean == item.first; });
+            { return candidate.product.barcode == item.first; });
         if (entry == m_entries.end())
             continue;
         entry->qty -= item.second;

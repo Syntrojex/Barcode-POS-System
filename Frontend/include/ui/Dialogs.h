@@ -52,7 +52,7 @@ namespace Dialogs
 
     /**
      * @brief "Add New Product to Catalog" (existing == nullptr) or edit an existing product: category, specifications,
-     *        EAN-8 barcode generator. Saves through AppState::addProduct / updateProduct. Returns true if saved.
+     *        Code 128 barcode generator. Saves through AppState::addProduct / updateProduct. Returns true if saved.
      */
     bool editProduct(QWidget *parent, const ProductInfo *existing);
 

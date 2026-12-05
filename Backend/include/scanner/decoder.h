@@ -3,39 +3,35 @@
 #include <string>
 #include <vector>
 
-// Reads an EAN-8 barcode from a grayscale picture (pure C++17).
-// Scans several horizontal lines, then several vertical lines (barcode held sideways),
+// Reads a Code 128 product barcode (6 digits, character set C) from a grayscale picture. Pure C++17, no
+// barcode library. Scans several horizontal lines, then several vertical lines (barcode held sideways),
 // and accepts a barcode printed upside down.
 class Decoder
 {
 public:
-    // On success `ean8` is the full 8-digit code with a valid check digit - the same key
-    // that Product.txt stores - and true is returned.
-    // `lineFraction` (0..1) is the height of the aiming line: the rows around it are tried first.
-    bool decodeCropping(const GrayImage &gray, std::string &ean8, double lineFraction = 0.5) const;
-    // True when the last decode saw a complete barcode whose check digit was wrong.
-    bool isBadCheck() const { return badCheckDigit; }
+    // On success `code` is the 6-digit product barcode - the same key that Product.txt stores - and true
+    // is returned. `lineFraction` (0..1) is the height of the aiming line: the rows around it are tried first.
+    bool decodeCropping(const GrayImage &gray, std::string &code, double lineFraction = 0.5) const;
+    // True when the last decode read a complete barcode whose Code 128 checksum was wrong.
+    bool isBadCheck() const { return badChecksum; }
 
     // Where the last successful decode found the barcode, in picture pixels (for drawing a box).
     struct Hit { double x0 = 0, y0 = 0, x1 = 0, y1 = 0; bool valid = false; };
     Hit lastHit() const { return hit_; }
 
-    // Pieces below are public so they can be unit-tested one by one.
-    static const char *const patterns[10]; // 7-module left-hand pattern of digits 0..9
-    bool decodeModules(const std::string &bits, std::string &ean8) const;
-    static bool hasValidCheckDigit(const std::string &eight);
+    // Public so it can be unit-tested: the 37 stripe widths of one barcode (any unit, bar first) -> 6 digits.
+    bool decodeRuns(const std::vector<double> &runs, std::string &code) const;
 
 private:
     // measure every dark/light stripe along one line of pixels (sub-pixel edge positions)
     std::vector<double> lineRuns(const std::vector<float> &line, double &firstEdge) const;
-    // turn the 43 stripe widths into 67 modules ('1' dark, '0' light)
-    std::string runsToModules(const std::vector<double> &runs) const;
-    static int digitMatch(const std::string &seven, bool right);
-    std::string modulesToDigits(const std::string &bits) const;
-    bool scanLines(const GrayImage &g, bool vertical, std::string &ean8, int preferredPercent) const;
+    // 6 stripe widths -> the nearest Code 128 symbol value, or -1 if none is close enough
+    static int readSymbol(const double *w);
+    static bool isStop(const double *w);
+    bool decodeOneWay(const std::vector<double> &runs, std::string &code) const;
+    bool scanLines(const GrayImage &g, bool vertical, std::string &code, int preferredPercent) const;
 
-    static constexpr int stripes = 43;
-    static constexpr int modules = 67;
-    mutable bool badCheckDigit = false;
+    static constexpr int stripes = 37; // Start C + 3 digit pairs + checksum (6 stripes each) + Stop (7)
+    mutable bool badChecksum = false;
     mutable Hit hit_;
 };

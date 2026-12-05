@@ -20,7 +20,7 @@ struct ProductInfo
 {
     int id = 0; // 0 = custom (manual) line, not in the catalogue
     QString sku;   // acronym (max 8 chars)
-    QString ean;   // barcode
+    QString barcode; // 6-digit Code 128 product barcode
     QString name;
     QString unit;  // "count" | "weight"
     double price = 0;    // unit price, no tax
@@ -111,10 +111,10 @@ public:
 
     // ---- manager: catalogue and inventory (written to Product.txt with the backend's ProductFileWriter) ----
     int nextProductId() const;
-    // 8-digit barcode "cc" + 5-digit serial + EAN-8 check digit for category `categoryId`; empty if that category is full.
+    // 6-digit Code 128 barcode: Category Id (2 digits) + 4-digit serial, e.g. "110102"; empty if that category is full.
     QString nextBarcode(const QString &categoryId) const;
     int nextSerial(const QString &categoryId) const; // the serial nextBarcode() will use
-    // True when the back end accepts barcodes with this 2-digit Category Id as prefix (any of 01-99).
+    // True when the back end accepts barcodes with this 2-digit Category Id as prefix (any of 10-99).
     bool backendAcceptsPrefix(const QString &categoryId) const;
     // Empty when `p` may be saved; otherwise the first problem (backend ProductValidator + duplicate barcode/acronym).
     QString validateProduct(const ProductInfo &p, bool isNew) const;

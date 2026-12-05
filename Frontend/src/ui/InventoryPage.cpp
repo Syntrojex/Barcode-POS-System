@@ -127,7 +127,7 @@ InventoryPage::InventoryPage(QWidget *parent) : QWidget(parent)
         for (const auto &p : AppState::instance().products())
         {
             const int q = m_edits.value(p.id, p.stock);
-            rows << QString("%1,%2,%3,%4,%5,%6,%7").arg(p.id).arg(p.ean, p.sku, csvField(p.name), p.categoryId).arg(q).arg(stockText(q, limit).toUpper());
+            rows << QString("%1,%2,%3,%4,%5,%6,%7").arg(p.id).arg(p.barcode, p.sku, csvField(p.name), p.categoryId).arg(q).arg(stockText(q, limit).toUpper());
         }
         if (writeCsv(this, "inventory.csv", rows)) emit toast("Stock ledger exported"); });
     connect(&AppState::instance(), &AppState::changed, this, &InventoryPage::refresh);
@@ -198,7 +198,7 @@ void InventoryPage::rebuild()
         m_table->setRowHeight(r, 52);
         const Category *c = UiStore::instance().category(p.categoryId);
         m_table->setItem(r, 0, item("PRD-" + QString::number(p.id).rightJustified(4, '0'), Qt::AlignLeft | Qt::AlignVCenter, "#004ac6", true));
-        auto *product = item(p.name + "\nEAN: " + p.ean + "  -  " + p.unit);
+        auto *product = item(p.name + "\nBarcode: " + p.barcode + "  -  " + p.unit);
         product->setToolTip(product->text());
         m_table->setItem(r, 1, product);
         m_table->setItem(r, 2, item(p.sku + "\n" + (c ? c->name : QString("Category " + p.categoryId))));

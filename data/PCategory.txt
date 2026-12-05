@@ -1,5 +1,5 @@
-01 General Store GEN#
 10 Dairy & Milk Products DAI#
+11 General Store GEN#
 20 Bakery & Fresh Bread BAK#
 30 Beverages & Tea BEV#
 40 Snacks & Confectionery SNK#

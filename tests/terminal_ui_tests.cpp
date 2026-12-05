@@ -68,7 +68,7 @@ void TerminalUiTests::initTestCase()
     qputenv("BARCODEHUB_DATA", m_fixture.path().toUtf8());
     const QDir dir(m_fixture.path());
     QVERIFY(writeFile(dir, "Product.txt",
-                      "1 01001020 OLPMILK Olpers Milk 1L count 340.00 0.00 10.00 42 data/barcodes/01001020.png#\n"));
+                      "1 110102 OLPMILK Olpers Milk 1L count 340.00 0.00 10.00 42 data/barcodes/110102.png#\n"));
     QVERIFY(writeFile(dir, "Seasons.txt", {}));
     const auto today = QDate::currentDate();
     QByteArray orders, details, bills, billDetails;
@@ -78,7 +78,7 @@ void TerminalUiTests::initTestCase()
         const auto billId = QByteArray::number(261101000 + index);
         const auto created = paid.addDays(-2).toString(Qt::ISODate).toUtf8();
         orders += orderId + " " + created + " 12:00:00 QA - " + status + " " + QByteArray::number(amount) + " cash - #\n";
-        details += orderId + " 1 01001020 1 #\n";
+        details += orderId + " 1 110102 1 #\n";
         barcodehub::billing::Bill bill;
         bill.id = billId.toStdString();
         bill.orderId = orderId.toStdString();
