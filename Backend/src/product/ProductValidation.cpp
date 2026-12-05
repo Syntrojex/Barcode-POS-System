@@ -1,4 +1,5 @@
 #include "ProductValidation.h"
+#include "Code128.h"
 
 // ======================= Product rules =======================
 void ProductIdRule::check(const Product &p, ValidationReport &r) const
@@ -15,16 +16,9 @@ void BarcodeRule::check(const Product &p, ValidationReport &r) const
         r.errors.push_back("barcode is empty");
         return;
     }
-    if (!ean8::isEightDigits(b))
-    {
-        r.errors.push_back("barcode '" + b + "' must be exactly 8 digits (EAN-8)");
-        return;
-    }
-    // Increment 3, requirement 1: the first two digits are the product's Category Id (01-99; 00 is not a category).
-    if (b.compare(0, 2, "00") == 0)
-        r.errors.push_back("barcode '" + b + "' cannot start with 00 (the first two digits are the Category Id, 01-99)");
-    if (!ean8::hasValidCheckDigit(b))
-        r.warnings.push_back("barcode '" + b + "' has an invalid EAN-8 check digit");
+    // Code 128 product barcode: 6 digits, the first two are the Category Id, and the first digit is not 0.
+    if (!code128::isProductBarcode(b))
+        r.errors.push_back("barcode '" + b + "' must be 6 digits and cannot start with 0");
 }
 
 void AcronymRule::check(const Product &p, ValidationReport &r) const
@@ -63,9 +57,9 @@ void QuantityRule::check(const Product &p, ValidationReport &r) const
 void CategoryIdRule::check(const Product &p, ValidationReport &r) const
 {
     const std::string &c = p.getCategoryId();
-    if (c.size() != 2 || c[0] < '0' || c[0] > '9' || c[1] < '0' || c[1] > '9' || c == "00")
+    if (c.size() != 2 || c[0] < '1' || c[0] > '9' || c[1] < '0' || c[1] > '9')
     {
-        r.errors.push_back("category id '" + c + "' must be 2 digits from 01 to 99");
+        r.errors.push_back("category id '" + c + "' must be 2 digits from 10 to 99 (a barcode cannot start with 0)");
         return;
     }
     if (p.getBarcode().compare(0, 2, c) != 0)

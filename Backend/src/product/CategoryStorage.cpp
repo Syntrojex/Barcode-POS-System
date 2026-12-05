@@ -51,8 +51,8 @@ CategoryRepository::CategoryRepository(string filePath)
 
 string CategoryRepository::validate(const ProductCategory &c)
 {
-    if (!isTwoDigits(c.id) || c.id == "00")
-        return "Category ID must be 2 digits from 01 to 99.";
+    if (!isTwoDigits(c.id) || c.id[0] == '0')
+        return "Category ID must be 2 digits from 10 to 99 (a barcode cannot start with 0).";
     if (trim(c.name) == "")
         return "Category name is required.";
     if (contains(c.name, '#'))

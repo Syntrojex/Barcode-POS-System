@@ -54,6 +54,16 @@ All notable changes to **BarcodeHub** are documented in this file.
 - Fixed the seasonal discount status display for inactive seasons.
 - Removed the demo manager ID/PIN validation from the order editing workflow.
 
+### Changed — barcodes are 6-digit Code 128
+
+- A product barcode is now 6 digits: Category Id (2 digits) + item serial (4 digits), e.g. `110102`. The first
+  digit can never be 0, so Category Ids are 10-99. Up to 9999 products per category.
+- Barcodes are drawn and read as Code 128, character set C (Start C, three digit pairs, checksum, Stop), with the
+  project's own code - no barcode library. `Backend/…/product/Code128.h/.cpp` holds the symbol table and checksum;
+  `BarcodeArt` draws it and the scanner `Decoder` reads it (also upside down and sideways).
+- Existing data converted: category `01 General Store` is now `11`, and each product kept its item number
+  (`01001020` → `110102`). Barcode images in `data/barcodes/` were regenerated.
+
 ### Development Notes
 
 - Increment 3 extends the Point of Sale system introduced in Increment 2.

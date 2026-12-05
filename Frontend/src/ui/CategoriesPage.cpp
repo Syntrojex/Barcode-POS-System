@@ -31,7 +31,7 @@ CategoriesPage::CategoriesPage(QWidget *parent) : QWidget(parent)
     it->setSpacing(2);
     auto *t = W::label("The first two barcode digits identify the product category.", "h2");
     t->setWordWrap(true);
-    auto *d = W::label("Linked category IDs are protected. The barcode uses the category ID, a 5-digit serial, and a check digit.", "muted");
+    auto *d = W::label("Linked category IDs are protected. A barcode is the category ID followed by a 4-digit serial (6 digits, Code 128).", "muted");
     d->setWordWrap(true);
     it->addWidget(t);
     it->addWidget(d);

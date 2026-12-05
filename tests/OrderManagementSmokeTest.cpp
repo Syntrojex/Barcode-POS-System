@@ -33,7 +33,7 @@ static void writeAll(const fs::path& path, const std::string& text) {
 static ProductSnapshot milk() {
     ProductSnapshot p;
     p.productId = "1";
-    p.barcode = "12345678";
+    p.barcode = "123456";
     p.acronym = "MILK";
     p.name = "Fresh Milk";
     p.measurementUnit = "count";
@@ -47,7 +47,7 @@ static ProductSnapshot milk() {
 static ProductSnapshot rice() {
     ProductSnapshot p;
     p.productId = "2";
-    p.barcode = "87654321";
+    p.barcode = "876543";
     p.acronym = "RICE";
     p.name = "Basmati Rice";
     p.measurementUnit = "weight";
@@ -104,7 +104,7 @@ int main() {
     const std::string orderText = readAll(orderFile);
     const std::string detailText = readAll(detailFile);
     CHECK(orderText.size() > 2 && orderText.substr(orderText.size() - 3) == " #\n");   // '#' ends the line
-    CHECK(detailText == o1.id + " 1 12345678 5 #\n");
+    CHECK(detailText == o1.id + " 1 123456 5 #\n");
     CHECK(orderText.find("\"") == std::string::npos);            // no quotes in the file
 
     std::vector<Order> orders;
@@ -156,7 +156,7 @@ int main() {
     CHECK(!m.loadOrders(orders, &err));
     writeAll(orderFile, "26110115 2026-11-15 14:25:10 Ali - paid 0.00 cash #\n");           // missing field
     CHECK(!m.loadOrders(orders, &err));
-    writeAll(detailFile, "26110115 1 12345678 abc #\n");
+    writeAll(detailFile, "26110115 1 123456 abc #\n");
     CHECK(!m.loadOrderDetails(details, &err));
     // hand-written valid file (e.g. from the instructor) with a blank line
     writeAll(orderFile, "26110115 2026-11-15 14:25:10 Ali_Khan 0300 paid 505.00 cash ABL #\n\n");

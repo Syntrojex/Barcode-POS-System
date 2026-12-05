@@ -64,10 +64,10 @@ public:
     bool running() const { return m_running; }
     void setRunning(bool on);
     void setCode(const QString &code); // barcode digits shown in the viewfinder
-    // Green confirmation banner on the live picture (e.g. "40001029 - Olpers Milk"); fades after ~3 s.
+    // Green confirmation banner on the live picture (e.g. "110102 - Olpers Milk"); fades after ~3 s.
     void showResult(const QString &text, bool ok = true);
 signals:
-    void barcodeDetected(const QString &ean);
+    void barcodeDetected(const QString &scannedCode);
     void scanError(const QString &error);
 
 public:

@@ -38,7 +38,7 @@ public:
 
 signals:
     void toast(const QString &message);
-    void sendToOrder(const QString &ean);
+    void sendToOrder(const QString &scannedCode);
     void sendBatchToOrder(const QVector<QPair<QString, int>> &items);
     void described(int productId);
 
@@ -71,7 +71,7 @@ private:
     QWidget *m_selectionBar = nullptr;
 
     QVector<ScanEntry> m_entries;
-    QString m_lastEan;
+    QString m_lastBarcode;
     int m_lastId = 0;
     bool m_viewOnly = false;
 };

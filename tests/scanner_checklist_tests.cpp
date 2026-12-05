@@ -32,10 +32,10 @@ namespace
         if (!products.open(QIODevice::WriteOnly | QIODevice::Truncate))
             return false;
         products.write(
-            "1 01001020 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/01001020.png#\n"
-            "7 01007350 EGGS12 Farm Fresh Eggs Dozen count 390.00 0.00 0.00 4 data/barcodes/01007350.png#\n"
-            "8 01008418 NESTWATR Nestle Pure Life Water 1.5L count 110.00 8.00 0.00 150 data/barcodes/01008418.png#\n"
-            "11 01011722 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/01011722.png#\n");
+            "1 110102 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/110102.png#\n"
+            "7 110735 EGGS12 Farm Fresh Eggs Dozen count 390.00 0.00 0.00 4 data/barcodes/110735.png#\n"
+            "8 110841 NESTWATR Nestle Pure Life Water 1.5L count 110.00 8.00 0.00 150 data/barcodes/110841.png#\n"
+            "11 111172 COLA15 Coca Cola 1.5L count 230.00 18.00 0.00 0 data/barcodes/111172.png#\n");
         products.close();
 
         for (const char *emptyName : {"Order.txt", "OrderDetail.txt", "Bill.txt", "Seasons.txt"})
@@ -91,21 +91,21 @@ void ScannerChecklistTests::groupedScanChecklistAndQuantitySteppers()
     QVERIFY(!sendBtn->isEnabled());
 
     // Scan Water 3 times (matching duplicate camera/manual scans) -> grouped into 1 row with qty 3
-    emit feed->barcodeDetected("01008418");
-    emit feed->barcodeDetected("01008418");
-    manual->setText("01008418");
+    emit feed->barcodeDetected("110841");
+    emit feed->barcodeDetected("110841");
+    manual->setText("110841");
     QTest::keyClick(manual, Qt::Key_Return);
     QVERIFY(manual->text().isEmpty());
 
     QCOMPARE(scanner.entries().size(), 1);
-    QCOMPARE(scanner.entries().at(0).product.ean, QString("01008418"));
+    QCOMPARE(scanner.entries().at(0).product.barcode, QString("110841"));
     QCOMPARE(scanner.entries().at(0).qty, 3);
     QVERIFY(scanner.entries().at(0).checked);
     QCOMPARE(table->rowCount(), 1);
 
     // Scan Eggs (1) and Milk (1) -> 3 grouped rows, 5 total units
-    emit feed->barcodeDetected("01007350");
-    emit feed->barcodeDetected("01001020");
+    emit feed->barcodeDetected("110735");
+    emit feed->barcodeDetected("110102");
     QCOMPARE(scanner.entries().size(), 3);
     QCOMPARE(table->rowCount(), 3);
     QCOMPARE(sendBtn->text(), QString("Add checked to checkout (5)"));
@@ -145,9 +145,9 @@ void ScannerChecklistTests::sendCheckedBatchToCollectiveCheckout()
             [&](const QVector<QPair<QString, int>> &items)
             { scanner.removeTransferredItems(recordOrder.addScannedBatch(items)); });
 
-    const auto water = AppState::instance().findByCode("01008418");
-    const auto eggs = AppState::instance().findByCode("01007350");
-    const auto milk = AppState::instance().findByCode("01001020");
+    const auto water = AppState::instance().findByCode("110841");
+    const auto eggs = AppState::instance().findByCode("110735");
+    const auto milk = AppState::instance().findByCode("110102");
     QVERIFY(water && eggs && milk);
 
     scanner.recordScan(*water);
@@ -169,7 +169,7 @@ void ScannerChecklistTests::sendCheckedBatchToCollectiveCheckout()
 
     // Checked rows are cleared from staging; unchecked Eggs remains in checklist
     QCOMPARE(scanner.entries().size(), 1);
-    QCOMPARE(scanner.entries().at(0).product.ean, QString("01007350"));
+    QCOMPARE(scanner.entries().at(0).product.barcode, QString("110735"));
     QVERIFY(!scanner.entries().at(0).checked);
 
     // RecordOrderPage cart now contains Milk (1) + Water (3) = 4 units, collective net payable = 684.00
@@ -185,8 +185,8 @@ void ScannerChecklistTests::sendCheckedBatchToCollectiveCheckout()
 void ScannerChecklistTests::stockClampingAndOutOfStockHandling()
 {
     ScannerPage scanner;
-    const auto outOfStock = AppState::instance().findByCode("01011722");
-    const auto eggs = AppState::instance().findByCode("01007350");
+    const auto outOfStock = AppState::instance().findByCode("111172");
+    const auto eggs = AppState::instance().findByCode("110735");
     QVERIFY(outOfStock && eggs);
 
     scanner.recordScan(*outOfStock);
@@ -206,8 +206,8 @@ void ScannerChecklistTests::stockClampingAndOutOfStockHandling()
 
     // If cart already holds 2 Eggs and batch requests 4, RecordOrderPage clamps addition to 2
     RecordOrderPage recordOrder;
-    recordOrder.addScannedBatch({{"01007350", 2}});
-    recordOrder.addScannedBatch({{"01007350", 4}});
+    recordOrder.addScannedBatch({{"110735", 2}});
+    recordOrder.addScannedBatch({{"110735", 4}});
     auto *payable = recordOrder.findChild<QLabel *>("checkoutPayable");
     QVERIFY(payable != nullptr);
     QCOMPARE(payable->text(), QString("PKR 1,560.00")); // 4 * 390
@@ -221,8 +221,8 @@ void ScannerChecklistTests::mainWindowRoutesBatchToRecordOrder()
     auto *scanner = win.findChild<ScannerPage *>();
     QVERIFY(scanner != nullptr);
 
-    const auto milk = AppState::instance().findByCode("01001020");
-    const auto water = AppState::instance().findByCode("01008418");
+    const auto milk = AppState::instance().findByCode("110102");
+    const auto water = AppState::instance().findByCode("110841");
     QVERIFY(milk && water);
 
     scanner->recordScan(*milk);
@@ -238,10 +238,10 @@ void ScannerChecklistTests::partialTransfersRemainAvailableForNextOrder()
     MainWindow window(UserRole::Cashier, "Cashier Test");
     auto *scanner = window.findChild<ScannerPage *>();
     auto *order = window.recordPage();
-    const auto eggs = AppState::instance().findByCode("01007350");
+    const auto eggs = AppState::instance().findByCode("110735");
     QVERIFY(scanner && order && eggs);
 
-    order->addScannedBatch({{eggs->ean, 3}});
+    order->addScannedBatch({{eggs->barcode, 3}});
     for (int i = 0; i < 4; ++i)
         scanner->recordScan(*eggs);
     scanner->sendCheckedToOrder();
@@ -269,20 +269,20 @@ void ScannerChecklistTests::scannerAudioForAcceptedScansOnly()
     QSignalSpy feedback(&audio, &ScanAudio::feedbackTriggered);
     settings.beepOnScan = true;
     audio.resetDebounce();
-    emit feed->barcodeDetected("99999999");
-    emit feed->barcodeDetected("01011722");
+    emit feed->barcodeDetected("999999");
+    emit feed->barcodeDetected("111172");
     QCOMPARE(feedback.count(), 0);
 
-    emit feed->barcodeDetected("01001020");
+    emit feed->barcodeDetected("110102");
     QCOMPARE(feedback.count(), 1);
     audio.resetDebounce();
-    manual->setText("01008418");
+    manual->setText("110841");
     QTest::keyClick(manual, Qt::Key_Return);
     QCOMPARE(feedback.count(), 2);
 
     settings.beepOnScan = false;
     audio.resetDebounce();
-    emit feed->barcodeDetected("01008418");
+    emit feed->barcodeDetected("110841");
     QCOMPARE(feedback.count(), 2);
     settings.beepOnScan = beep;
 }
@@ -290,8 +290,8 @@ void ScannerChecklistTests::scannerAudioForAcceptedScansOnly()
 void ScannerChecklistTests::twoOrdersFromOneChecklist()
 {
     auto &state = AppState::instance();
-    const auto milk = state.findByCode("01001020");
-    const auto water = state.findByCode("01008418");
+    const auto milk = state.findByCode("110102");
+    const auto water = state.findByCode("110841");
     QVERIFY(milk && water);
     MainWindow window(UserRole::Cashier, "Cashier Test");
     auto *scanner = window.findChild<ScannerPage *>();
@@ -303,7 +303,7 @@ void ScannerChecklistTests::twoOrdersFromOneChecklist()
     table->cellWidget(1, 0)->findChild<QCheckBox *>()->setChecked(false);
     scanner->sendCheckedToOrder();
     QCOMPARE(scanner->entries().size(), 1);
-    QCOMPARE(scanner->entries().first().product.ean, milk->ean);
+    QCOMPARE(scanner->entries().first().product.barcode, milk->barcode);
 
     auto settleCash = [order] {
         int ticks = 0;
@@ -362,8 +362,8 @@ void ScannerChecklistTests::twoOrdersFromOneChecklist()
             secondOrderFound = true;
         }
     QVERIFY(secondOrderFound);
-    QCOMPARE(state.findByCode(milk->ean)->stock, milk->stock - 1);
-    QCOMPARE(state.findByCode(water->ean)->stock, water->stock - 2);
+    QCOMPARE(state.findByCode(milk->barcode)->stock, milk->stock - 1);
+    QCOMPARE(state.findByCode(water->barcode)->stock, water->stock - 2);
 }
 
 int main(int argc, char *argv[])

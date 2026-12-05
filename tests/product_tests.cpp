@@ -17,7 +17,7 @@ static int failures = 0;
         else { std::cout << "FAIL " << #cond << "  (line " << __LINE__ << ")\n"; ++failures; } \
     } while (0)
 
-static const char *kGood = "1 01001020 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/01001020.png#";
+static const char *kGood = "1 110102 OLPMILK Olpers Full Cream Milk 1L count 340.00 0.00 10.00 42 data/barcodes/110102.png#";
 
 static ProductLoadResult loadText(const std::string &text)
 {
@@ -33,26 +33,27 @@ int main()
     CHECK(p.ok());
     CHECK(p.product->getProductName() == "Olpers Full Cream Milk 1L");   // multi-word name
     CHECK(p.product->getAvailableQuantity() == 42 && p.product->getMeasurementUnit() == MeasurementUnit::Count);
-    CHECK(!parser.parseLine("1 01001020 OLP Milk count 340 0 10 42 a.png").ok());          // no '#'
-    CHECK(!parser.parseLine("1 01001020 OLP Milk each 340 0 10 42 a.png#").ok());          // bad unit
-    CHECK(!parser.parseLine("1 01001020 OLP Milk count abc 0 10 42 a.png#").ok());         // bad number
-    CHECK(!parser.parseLine("1 01001020 OLP count 340 0 10 42 a.png#").ok());              // too few fields
+    CHECK(!parser.parseLine("1 110102 OLP Milk count 340 0 10 42 a.png").ok());          // no '#'
+    CHECK(!parser.parseLine("1 110102 OLP Milk each 340 0 10 42 a.png#").ok());          // bad unit
+    CHECK(!parser.parseLine("1 110102 OLP Milk count abc 0 10 42 a.png#").ok());         // bad number
+    CHECK(!parser.parseLine("1 110102 OLP count 340 0 10 42 a.png#").ok());              // too few fields
 
     // ---- validation + loader
     CHECK(loadText(std::string(kGood) + "\n").products.size() == 1);
-    CHECK(loadText("1 01001020 TOOLONGACRO Milk count 340 0 10 42 a.png#\n").products.empty());   // acronym > 8
-    CHECK(loadText("1 40001029 OLP Milk count 100 0 0 5 a.png#\n").products.size() == 1);       // category 40 is fine
-    CHECK(loadText("1 00001020 OLP Milk count 100 0 0 5 a.png#\n").products.empty());           // 00xxxxxx not allowed
-    CHECK(loadText("1 01001020 OLP Milk count 100 0 0 5 a.png#\n").products.size() == 1);       // 01xxxxxx is fine
-    CHECK(loadText("1 4000 OLP Milk count 340 0 10 42 a.png#\n").products.empty());              // barcode not 8 digits
-    CHECK(loadText("1 01001020 OLP Milk count -5 0 0 42 a.png#\n").products.empty());            // negative price
-    CHECK(loadText("1 01001020 OLP Milk count 100 0 150 42 a.png#\n").products.empty());         // discount > price
-    CHECK(loadText("0 01001020 OLP Milk count 100 0 0 42 a.png#\n").products.empty());           // id 0
-    auto dup = loadText(std::string(kGood) + "\n2 01001020 OTHER Other count 10 0 0 1 b.png#\n");
+    CHECK(loadText("1 110102 TOOLONGACRO Milk count 340 0 10 42 a.png#\n").products.empty());   // acronym > 8
+    CHECK(loadText("1 400010 OLP Milk count 100 0 0 5 a.png#\n").products.size() == 1);         // category 40 is fine
+    CHECK(loadText("1 012345 OLP Milk count 100 0 0 5 a.png#\n").products.empty());             // first digit 0 not allowed
+    CHECK(loadText("1 091020 OLP Milk count 100 0 0 5 a.png#\n").products.empty());             // category 09 not allowed
+    CHECK(loadText("1 4000 OLP Milk count 340 0 10 42 a.png#\n").products.empty());              // barcode not 6 digits
+    CHECK(loadText("1 11010200 OLP Milk count 340 0 10 42 a.png#\n").products.empty());          // 8 digits (old EAN-8)
+    CHECK(loadText("1 110102 OLP Milk count -5 0 0 42 a.png#\n").products.empty());            // negative price
+    CHECK(loadText("1 110102 OLP Milk count 100 0 150 42 a.png#\n").products.empty());         // discount > price
+    CHECK(loadText("0 110102 OLP Milk count 100 0 0 42 a.png#\n").products.empty());           // id 0
+    auto dup = loadText(std::string(kGood) + "\n2 110102 OTHER Other count 10 0 0 1 b.png#\n");
     CHECK(dup.products.size() == 1 && dup.errorCount() == 1);                                   // duplicate barcode
-    auto mixed = loadText(std::string(kGood) + "\ngarbage line\n\n3 01002140 BRD Bread count 260 18 0 5 b.png#\n");
+    auto mixed = loadText(std::string(kGood) + "\ngarbage line\n\n3 110214 BRD Bread count 260 18 0 5 b.png#\n");
     CHECK(mixed.products.size() == 2 && mixed.rejectedLines == 1);                              // good lines survive
-    CHECK(loadText("1 01001021 OLP Milk count 100 0 0 5 a.png#\n").warningCount() == 1);       // bad check digit = warning only
+    CHECK(loadText(std::string(kGood) + "\n").warningCount() == 0);                             // Code 128: no check digit in the number
     CHECK(!ProductFileLoader().load("no/such/file.txt").fileOpened);
 
     // ---- open/closed: a new rule is added without editing the validator
@@ -71,11 +72,11 @@ int main()
     ProductManager pm;
     CHECK(pm.loadProducts("data/Product.txt"));
     CHECK(pm.getProducts().size() == 14);
-    CHECK(pm.searchByBarcode("01001020") && pm.searchByBarcode("01001020")->getProductID() == 1);
-    CHECK(pm.searchByBarcode("12345678") == nullptr);
+    CHECK(pm.searchByBarcode("110102") && pm.searchByBarcode("110102")->getProductID() == 1);
+    CHECK(pm.searchByBarcode("999999") == nullptr);
     CHECK(pm.searchByID(5) && pm.searchByID(5)->getAcronym() == "BASMATI");
     CHECK(pm.searchByID(99) == nullptr);
-    CHECK(pm.searchByCode("olpmilk") && pm.searchByCode("7") && pm.searchByCode("01001020"));
+    CHECK(pm.searchByCode("olpmilk") && pm.searchByCode("7") && pm.searchByCode("110102"));
     CHECK(pm.searchByText("tea").size() == 1);
     CHECK(pm.deductStock(1, 2) && pm.searchByID(1)->getAvailableQuantity() == 40);
     CHECK(!pm.deductStock(1, 9999) && pm.searchByID(1)->getAvailableQuantity() == 40);
@@ -115,17 +116,18 @@ int main()
 
     // ---- Increment 3, requirement 2: Category Id stored in Product.txt
     {
-        const ProductLoadResult r = loadText("1 10000014 MILKPAK Nestle Milkpak 1L count 300 15 0 20 data/barcodes/10000014.png 10#\n");
+        const ProductLoadResult r = loadText("1 100001 MILKPAK Nestle Milkpak 1L count 300 15 0 20 data/barcodes/100001.png 10#\n");
         CHECK(r.products.size() == 1 && r.products[0].getCategoryId() == "10" &&
               r.products[0].getProductName() == "Nestle Milkpak 1L");
-        CHECK(loadText(std::string(kGood) + "\n").products[0].getCategoryId() == "01");         // old line: from barcode
-        CHECK(loadText("1 10000014 MILK Milk count 300 0 0 2 a.png 20#\n").products.empty());   // id != barcode prefix
-        CHECK(loadText("1 10000014 MILK Milk count 300 0 0 2 a.png 00#\n").products.empty());   // category 00
+        CHECK(loadText(std::string(kGood) + "\n").products[0].getCategoryId() == "11");         // old line: from barcode
+        CHECK(loadText("1 100001 MILK Milk count 300 0 0 2 a.png 20#\n").products.empty());   // id != barcode prefix
+        CHECK(loadText("1 100001 MILK Milk count 300 0 0 2 a.png 00#\n").products.empty());     // category 00
+        CHECK(loadText("1 100001 MILK Milk count 300 0 0 2 a.png 05#\n").products.empty());     // category 05 (starts with 0)
         const Product p = r.products[0];
         const std::string line = ProductFileWriter().serialize(p);
-        CHECK(line == "1 10000014 MILKPAK Nestle Milkpak 1L count 300.00 15.00 0.00 20 data/barcodes/10000014.png 10#");
-        CHECK(ProductRecordCodec::format(p).size() > 0 && ProductRecordCodec::parse("1 10000014 MILK Milk count 1 0 0 2 a.png 10#").ok);
-        CHECK(pm.loadProducts("data/Product.txt") && pm.searchByID(1)->getCategoryId() == "01");
+        CHECK(line == "1 100001 MILKPAK Nestle Milkpak 1L count 300.00 15.00 0.00 20 data/barcodes/100001.png 10#");
+        CHECK(ProductRecordCodec::format(p).size() > 0 && ProductRecordCodec::parse("1 100001 MILK Milk count 1 0 0 2 a.png 10#").ok);
+        CHECK(pm.loadProducts("data/Product.txt") && pm.searchByID(1)->getCategoryId() == "11");
     }
 
     // ---- Increment 3, requirement 1: PCategory.txt
@@ -137,10 +139,11 @@ int main()
         CHECK(!CategoryRepository::decode("10 Dairy DAI", c));      // no '#'
         CHECK(!CategoryRepository::decode("1 Dairy DAI#", c));      // id not 2 digits
         CHECK(!CategoryRepository::decode("00 Nothing NON#", c));   // 00 is not a category
+        CHECK(!CategoryRepository::decode("05 Nothing NON#", c));   // a Category Id cannot start with 0
         CHECK(!CategoryRepository::decode("10 DAI#", c));           // name missing
         const std::string file = "pcategory_test.tmp";
         CategoryRepository repo(file);
-        CHECK(repo.save({{"01", "General Store", "GEN"}, {"80", "Frozen Foods", "FRZ"}}));
+        CHECK(repo.save({{"11", "General Store", "GEN"}, {"80", "Frozen Foods", "FRZ"}}));
         std::vector<std::string> errs;
         auto loaded = repo.load(&errs);
         CHECK(loaded.size() == 2 && loaded[1].name == "Frozen Foods" && errs.empty());

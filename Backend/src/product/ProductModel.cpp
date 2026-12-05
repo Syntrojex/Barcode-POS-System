@@ -29,26 +29,6 @@ std::string formatPKR(double amount)
     return buf;
 }
 
-// ======================= EAN-8 =======================
-namespace ean8
-{
-    bool isEightDigits(const std::string &code)
-    {
-        return code.size() == 8 &&
-               std::all_of(code.begin(), code.end(), [](unsigned char c) { return std::isdigit(c); });
-    }
-
-    // EAN-8: first 7 digits weighted 3,1,3,1,3,1,3; check digit makes the sum a multiple of 10.
-    bool hasValidCheckDigit(const std::string &code)
-    {
-        if (!isEightDigits(code))
-            return false;
-        int sum = 0;
-        for (int i = 0; i < 7; ++i)
-            sum += (code[i] - '0') * (i % 2 == 0 ? 3 : 1);
-        return (10 - sum % 10) % 10 == code[7] - '0';
-    }
-}
 
 // ======================= Product =======================
 Product::Product(int id, std::string barcode, std::string acronym, std::string name, MeasurementUnit unit,

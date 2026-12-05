@@ -143,10 +143,10 @@ MainWindow::MainWindow(UserRole role, const QString &userName, QWidget *parent)
         else { m_orders->setSearch(text); goTo(Orders); } });
     connect(m_dashboard, &DashboardPage::resumeOrder, this, &MainWindow::openOrderForEdit);
 
-    connect(m_products, &ProductsPage::addToOrder, this, [this](const QString &ean)
-            { if (goTo(RecordOrder)) m_record->showCode(ean, true); });
-    connect(m_scanner, &ScannerPage::sendToOrder, this, [this](const QString &ean)
-            { if (goTo(RecordOrder)) m_record->showCode(ean, true); });
+    connect(m_products, &ProductsPage::addToOrder, this, [this](const QString &scannedCode)
+            { if (goTo(RecordOrder)) m_record->showCode(scannedCode, true); });
+    connect(m_scanner, &ScannerPage::sendToOrder, this, [this](const QString &scannedCode)
+            { if (goTo(RecordOrder)) m_record->showCode(scannedCode, true); });
     connect(m_scanner, &ScannerPage::sendBatchToOrder, this, [this](const QVector<QPair<QString, int>> &items)
             { if (goTo(RecordOrder)) m_scanner->removeTransferredItems(m_record->addScannedBatch(items)); });
 

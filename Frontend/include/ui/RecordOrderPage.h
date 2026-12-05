@@ -64,7 +64,7 @@ public slots:
     void showCode(const QString& code, bool fromScanner);
 
     /**
-     * @brief Adds a batch of checked barcode-scanned items (EAN, quantity) directly to the cart
+     * @brief Adds a batch of checked barcode-scanned items (barcode, quantity) directly to the cart
      *        so the cashier can generate a collective bill.
      */
     QVector<QPair<QString, int>> addScannedBatch(const QVector<QPair<QString, int>>& items);
