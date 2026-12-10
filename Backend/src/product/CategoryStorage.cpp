@@ -142,7 +142,7 @@ vector<ProductCategory> CategoryRepository::load(vector<string> *errors) const
             continue;
         }
 
-        // the same id may appear only once (linear search through what we have read so far)
+        // Keep the first valid row for each ID and report later duplicates.
         bool repeated = false;
         for (int i = 0; i < (int)categories.size(); i++)
             if (categories[i].id == c.id)
