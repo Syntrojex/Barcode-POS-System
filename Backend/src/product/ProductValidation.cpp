@@ -54,6 +54,7 @@ void QuantityRule::check(const Product &p, ValidationReport &r) const
         r.errors.push_back("available quantity cannot be negative");
 }
 
+// Check the category ID format and barcode prefix. The repository owns the list of categories.
 void CategoryIdRule::check(const Product &p, ValidationReport &r) const
 {
     const std::string &c = p.getCategoryId();
