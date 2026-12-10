@@ -11,6 +11,7 @@ bool OrderDetail::isValid(std::string* error) const {
         if (error) *error = "Detail needs an eight-digit Order ID.";
         return false;
     }
+    // Product IDs and barcodes each occupy one whitespace-delimited field on disk.
     if (productId.empty() || productBarcode.empty() ||
         productId.find_first_of(" \t\r\n#") != std::string::npos ||
         productBarcode.find_first_of(" \t\r\n#") != std::string::npos) {

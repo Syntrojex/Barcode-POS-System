@@ -107,6 +107,7 @@ bool cameraScanner::frameRead(std::string &six, cv::Rect &box, const cv::Mat &fr
         return false;
     }
     box = Best;
+    // Include space beside the bars while keeping the crop inside the frame.
     cv::Rect pad(Best.x - 15, Best.y, Best.width + 30, Best.height);
     pad &= cv::Rect(0, 0, gray.cols, gray.rows);
     cv::Mat barcode = gray(pad).clone();

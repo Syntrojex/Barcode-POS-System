@@ -15,6 +15,7 @@ bool fail(std::string* error, const char* message) {
 }
 }
 
+// These spellings are stored in order records and read back by orderStatusFromString.
 std::string toString(OrderStatus status) {
     switch (status) {
     case OrderStatus::InProgress: return "in-progress";

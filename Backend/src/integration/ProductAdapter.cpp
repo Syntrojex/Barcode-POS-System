@@ -4,6 +4,7 @@
 
 namespace barcodehub::integration {
 
+// Copy the catalog values so cart rows can retain their own pricing and stock snapshot.
 order::ProductSnapshot toSnapshot(const Product& p) {
     order::ProductSnapshot s;
     s.productId = std::to_string(p.getProductID());   // Product keeps an int id, Order stores text

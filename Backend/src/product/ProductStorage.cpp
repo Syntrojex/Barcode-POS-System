@@ -343,6 +343,7 @@ ProductLoadResult ProductFileLoader::loadFrom(std::istream &in) const
             ++result.rejectedLines;
             continue;
         }
+        // Reserve an ID and barcode only after the row passes parsing and validation.
         if (seenIds.count(p.getProductID()) || seenBarcodes.count(p.getBarcode()))
         {
             result.issues.push_back({lineNo, IssueSeverity::Error,
@@ -408,6 +409,7 @@ const Product *ProductManager::searchByID(int id) const
     return it == byId_.end() ? nullptr : &products_[it->second];
 }
 
+// Prefer an exact barcode over a numeric ID or a case-insensitive acronym.
 const Product *ProductManager::searchByCode(const std::string &codeIn) const
 {
     const std::string code = lower(codeIn);

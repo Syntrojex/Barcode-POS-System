@@ -26,6 +26,7 @@ bool BillCalculator::calculate(const std::vector<BillLine>& lines, BillTotals& t
         totals.tax += line.taxPerUnit * line.quantity;
         totals.discount += line.discountPerUnit * line.quantity;
     }
+    // Accumulate at full precision so fractional quantities are rounded at the bill level.
     totals.withoutTax = common::roundMoney(totals.withoutTax);
     totals.tax = common::roundMoney(totals.tax);
     totals.discount = common::roundMoney(totals.discount);

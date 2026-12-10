@@ -126,6 +126,7 @@ StockCheck StockValidator::check(const Product &p, int requested) const
     return c;
 }
 
+// For a positive addition, check the combined order quantity against available stock.
 StockCheck StockValidator::checkAdd(const Product &p, int alreadyInOrder, int toAdd) const
 {
     if (toAdd <= 0)

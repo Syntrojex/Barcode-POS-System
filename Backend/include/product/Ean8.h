@@ -14,7 +14,7 @@ namespace ean8
         return true;
     }
 
-    // Check digit for the first 7 digits (weights 3,1,3,1,3,1,3).
+    // Expects seven ASCII digits. The alternating weights are 3 and 1.
     inline int checkDigit(const std::string &sevenDigits)
     {
         int sum = 0;
