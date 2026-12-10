@@ -180,6 +180,7 @@ std::string BillRepository::nextBillId(const std::string& date, const std::vecto
         return {};
     }
     const std::string prefix = date.substr(2, 2) + date.substr(5, 2) + date.substr(8, 2);   // YYMMDD
+    // Advance past the highest sequence already used on this date, even when there are gaps.
     int highest = 0;
     for (const auto& bill : existing) {
         if (bill.id.size() == 9 && bill.id.compare(0, 6, prefix) == 0) {
