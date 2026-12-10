@@ -44,7 +44,7 @@ class ProductFileWriter
 {
 public:
     std::string serialize(const Product &p) const;
-    // Writes to "<path>.tmp" then swaps it in, so a crash never leaves a half-written file.
+    // Stages records in a temporary file, then tries a rename with an overwrite-by-copy fallback.
     bool save(const std::string &path, const std::vector<Product> &products, std::string *error = nullptr) const;
 };
 
