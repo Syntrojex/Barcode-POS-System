@@ -657,6 +657,7 @@ bool OrderManager::saveCartToOrder(const std::string& orderId,
     if (!found->isValid(error)) return false;
 
     const auto oldDetails = details;
+    // Keep the previous rows available for rollback while replacing this order's cart details.
     details.erase(std::remove_if(details.begin(), details.end(), [&](const OrderDetail& d) {
         return d.orderId == orderId;
     }), details.end());
