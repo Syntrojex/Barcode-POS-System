@@ -25,7 +25,7 @@ public:
     ParsedProduct parseLine(const std::string &rawLine) const;
 };
 
-// ---------- Older strict codec (exactly 10 fields, single-word name) ----------
+// Strict codec for single-word product names. Accepts 10 fields plus an optional category ID.
 class ProductRecordCodec
 {
 public:
@@ -44,7 +44,7 @@ class ProductFileWriter
 {
 public:
     std::string serialize(const Product &p) const;
-    // Writes to "<path>.tmp" then swaps it in, so a crash never leaves a half-written file.
+    // Stages records in a temporary file, then tries a rename with an overwrite-by-copy fallback.
     bool save(const std::string &path, const std::vector<Product> &products, std::string *error = nullptr) const;
 };
 
@@ -90,10 +90,12 @@ private:
 class ProductManager
 {
 public:
+    // Replaces the catalog with the rows that loaded successfully. A false result signals load errors.
     bool loadProducts(const std::string &filename);
     bool saveProducts(std::string *error = nullptr) const;
     void clearProducts();
 
+    // Lookup results point into the catalog and become invalid when it is reloaded or cleared.
     const Product *searchByBarcode(const std::string &barcode) const;
     const Product *searchByID(int id) const;
     const Product *searchByCode(const std::string &code) const; // barcode, then id, then acronym

@@ -54,6 +54,7 @@ void QuantityRule::check(const Product &p, ValidationReport &r) const
         r.errors.push_back("available quantity cannot be negative");
 }
 
+// Check the category ID format and barcode prefix. The repository owns the list of categories.
 void CategoryIdRule::check(const Product &p, ValidationReport &r) const
 {
     const std::string &c = p.getCategoryId();
@@ -66,6 +67,7 @@ void CategoryIdRule::check(const Product &p, ValidationReport &r) const
         r.errors.push_back("barcode '" + p.getBarcode() + "' must start with its category id " + c);
 }
 
+// This rule checks only that a path was supplied. Code that opens the image handles file access errors.
 void BarcodePathRule::check(const Product &p, ValidationReport &r) const
 {
     if (p.getBarcodeFilePath().empty())

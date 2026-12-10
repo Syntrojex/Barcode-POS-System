@@ -33,6 +33,7 @@ namespace code128
     // "110102" -> Start C, 11, 01, 02, checksum, Stop = 68 modules. Empty if `code` is not a product barcode.
     std::string modules(const std::string &code);
 
-    // Value (0..106) of a symbol given as 6 widths in modules ("212222" -> 0); -1 if no symbol matches.
+    // Maps six module widths to a symbol value from 0 through 105, or returns -1 for no match.
+    // The stop symbol is checked separately because it has seven widths.
     int valueOf(const std::string &sixWidths);
 }

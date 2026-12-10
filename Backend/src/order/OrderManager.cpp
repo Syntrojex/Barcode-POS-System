@@ -151,8 +151,8 @@ bool replaceFile(const std::filesystem::path& temp,
     std::filesystem::rename(temp, destination, ec);
     if (!ec) return true;
 
-    // Some platforms refuse to rename over an existing file: overwrite by copying instead
-    // (the destination is never deleted first, so a failure cannot lose the old data).
+    // Some platforms refuse to rename over an existing file. The fallback copies
+    // over the destination and can leave it partially updated if the copy fails.
     ec.clear();
     std::filesystem::copy_file(temp, destination,
                                std::filesystem::copy_options::overwrite_existing, ec);
@@ -165,6 +165,8 @@ bool replaceFile(const std::filesystem::path& temp,
     return true;
 }
 
+// Order.txt stores the ID, date, time, name, contact, status, payment amount,
+// payment mode, and merchant in that order. The three free-text fields are escaped.
 bool readOrdersFrom(const std::filesystem::path& path,
                     std::vector<Order>& orders,
                     std::string* error) {
@@ -551,8 +553,8 @@ bool OrderManager::createOrder(const std::string& customerName,
 
     orders.push_back(order);
 
-    // Save detail rows first. If order saving fails, the extra detail rows are harmless
-    // only if the application does not expose orphan details; rollback them immediately.
+    // Save detail rows first, then the order header. If the header write fails,
+    // try to restore the original details and return the header write error.
     if (!writeDetailsTo(orderDetailFile_, newDetails, error)) return false;
     if (!writeOrdersTo(orderFile_, orders, error)) {
         std::string rollbackError;

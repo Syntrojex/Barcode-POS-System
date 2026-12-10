@@ -33,7 +33,7 @@ using ProductLookup = std::function<bool(const std::string& productId, order::Pr
 inline constexpr double kMaxSpecialDiscountPercent = 8.0;
 
 /**
- * @brief High-level workflow coordinator managing checkout, payment settlement, and transaction atomicity.
+ * @brief Coordinates checkout, payment validation, and the separate order and bill writes.
  *
  * Responsibilities:
  * - Order verification: Ensures the target order exists, has line items, and is not already paid or archived.
@@ -42,7 +42,7 @@ inline constexpr double kMaxSpecialDiscountPercent = 8.0;
  * - Payment execution: Delegates settlement to the appropriate strategy from PaymentMethodRegistry.
  * - ID generation: Assigns standardized 9-digit Bill IDs based on current date and repository history.
  * - Status transition: Updates the order status to Paid in Order.txt.
- * - Persistence & Rollback: Appends the bill into Bill.txt; rolls back order status if file writing fails.
+ * - Persistence and recovery. Attempts to restore the previous order record if saving the bill fails.
  */
 class BillingService {
 public:
@@ -72,9 +72,9 @@ public:
     /**
      * @brief Executes payment processing, generates a permanent Bill ID, and persists bill records.
      *
-     * If cash payment is selected, calculates change due. Performs atomic order status update
-     * and file persistence into data/Bill.txt. If bill writing encounters an error, the order
-     * status update is rolled back.
+     * Calculates change for cash payments. Saves the paid order before saving the bill.
+     * If saving the bill fails, attempts to restore the previous order and returns
+     * the original bill write error.
      *
      * @param[in] orderId Unique identifier of the order being settled.
      * @param[in] payment Payment request detailing chosen mode, tendered amount, and merchant details.

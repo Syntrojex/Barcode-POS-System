@@ -34,7 +34,7 @@ public:
     // Returns "" when the category is valid, otherwise a message saying what is wrong.
     static std::string validate(const ProductCategory &c);
 
-    // True if PCategory.txt exists.
+    // True if the configured category file can be opened for reading.
     bool exists() const;
 
     // Reads all categories from the file. Invalid lines and repeated ids are skipped; the reasons go into `errors`.

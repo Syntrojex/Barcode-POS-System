@@ -43,7 +43,7 @@ public:
      * rounds each component according to monetary precision rules, and derives final payable.
      *
      * @param[in] lines Collection of product line items to be totaled.
-     * @param[out] totals Aggregated BillTotals structure populated upon success.
+     * @param[out] totals Aggregated totals. Use them only on success, since an invalid line can leave partial totals.
      * @param[out] error Optional pointer to receive a human-readable failure description on validation error.
      * @return True if all items are valid and totals were calculated successfully; false otherwise.
      */

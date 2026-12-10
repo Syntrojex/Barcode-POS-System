@@ -120,7 +120,7 @@ bool cameraScanner::scan(std::string &sixDigits)
     if (!camera.isOpened() && !openCamera())
         return false;
     const auto start = cv::getTickCount();
-    // tick count
+    // Convert elapsed ticks to seconds for the 30-second scan deadline.
     while ((cv::getTickCount() - start) / cv::getTickFrequency() < 30.0)
     {
         cv::Mat frame;
