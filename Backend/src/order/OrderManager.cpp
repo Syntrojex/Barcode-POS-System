@@ -165,6 +165,8 @@ bool replaceFile(const std::filesystem::path& temp,
     return true;
 }
 
+// Order.txt stores the ID, date, time, name, contact, status, payment amount,
+// payment mode, and merchant in that order. The three free-text fields are escaped.
 bool readOrdersFrom(const std::filesystem::path& path,
                     std::vector<Order>& orders,
                     std::string* error) {
