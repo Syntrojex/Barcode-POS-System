@@ -44,7 +44,10 @@ public:
     /** @brief One Bill.txt line (14 fields + '#') for the bill header and totals. */
     static std::string format(const Bill& bill);
 
-    /** @brief Parses one 14-field Bill.txt line into @p bill (its lines are left empty). */
+    /**
+     * @brief Parses a 14-field Bill.txt header. On success, @p bill receives a header with an empty line list.
+     * On failure, the caller retains the previous value of @p bill.
+     */
     static bool parse(const std::string& record, Bill& bill, std::string* error = nullptr);
 
     /** @brief One BillDetail.txt line for one product of the bill. */
