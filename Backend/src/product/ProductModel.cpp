@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <stdexcept>
 
-// ======================= Measurement unit =======================
+// Product records persist these measurement units as the lowercase tokens count and weight.
 std::string toString(MeasurementUnit unit)
 {
     return unit == MeasurementUnit::Count ? "count" : "weight";
