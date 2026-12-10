@@ -58,6 +58,7 @@ namespace code128
         }
     }
 
+    // Return the symbol modules only. The renderer supplies the surrounding quiet zones.
     std::string modules(const std::string &code)
     {
         if (!isProductBarcode(code))
