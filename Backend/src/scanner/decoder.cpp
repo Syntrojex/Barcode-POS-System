@@ -17,6 +17,7 @@ std::vector<double> Decoder::lineRuns(const std::vector<float> &line, double &fi
     for (std::size_t i = 0; i + 1 < line.size(); ++i)
     {
         const float a = line[i], b = line[i + 1];
+        // Interpolate the threshold crossing between neighboring pixels to estimate the edge.
         if ((a < T) != (b < T))
             edges.push_back(static_cast<double>(i) + (T - a) / (b - a));
     }
