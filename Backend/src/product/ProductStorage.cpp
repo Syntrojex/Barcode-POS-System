@@ -95,6 +95,7 @@ ParsedProduct ProductParser::parseLine(const std::string &rawLine) const
         categoryId = t.back();
         t.pop_back();
     }
+    // After removing the optional category, the final six fields follow the variable-length product name.
     const std::size_t n = t.size();
     int id = 0, quantity = 0;
     double price = 0, tax = 0, discount = 0;
