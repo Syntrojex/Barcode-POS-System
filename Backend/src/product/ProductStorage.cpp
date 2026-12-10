@@ -381,6 +381,7 @@ const Product *ProductManager::searchByID(int id) const
     return it == byId_.end() ? nullptr : &products_[it->second];
 }
 
+// Prefer an exact barcode over a numeric ID or a case-insensitive acronym.
 const Product *ProductManager::searchByCode(const std::string &codeIn) const
 {
     const std::string code = lower(codeIn);
