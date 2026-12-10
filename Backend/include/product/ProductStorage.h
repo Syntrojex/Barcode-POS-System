@@ -25,7 +25,7 @@ public:
     ParsedProduct parseLine(const std::string &rawLine) const;
 };
 
-// ---------- Older strict codec (exactly 10 fields, single-word name) ----------
+// Strict codec for single-word product names. Accepts 10 fields plus an optional category ID.
 class ProductRecordCodec
 {
 public:
