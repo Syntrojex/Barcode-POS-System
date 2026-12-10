@@ -151,8 +151,8 @@ bool replaceFile(const std::filesystem::path& temp,
     std::filesystem::rename(temp, destination, ec);
     if (!ec) return true;
 
-    // Some platforms refuse to rename over an existing file: overwrite by copying instead
-    // (the destination is never deleted first, so a failure cannot lose the old data).
+    // Some platforms refuse to rename over an existing file. The fallback copies
+    // over the destination and can leave it partially updated if the copy fails.
     ec.clear();
     std::filesystem::copy_file(temp, destination,
                                std::filesystem::copy_options::overwrite_existing, ec);
