@@ -15,7 +15,8 @@ public:
     // True when the last decode read a complete barcode whose Code 128 checksum was wrong.
     bool isBadCheck() const { return badChecksum; }
 
-    // Where the last successful decode found the barcode, in picture pixels (for drawing a box).
+    // Estimated bounds in image pixels, reset at the start of each image decode.
+    // Check valid before drawing the box and clip the bounds to the image if needed.
     struct Hit { double x0 = 0, y0 = 0, x1 = 0, y1 = 0; bool valid = false; };
     Hit lastHit() const { return hit_; }
 
