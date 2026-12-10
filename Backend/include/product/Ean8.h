@@ -1,5 +1,5 @@
 #pragma once
-// EAN-8 helpers (the project's barcode symbology). Header-only, no dependencies.
+// Checksum helpers for legacy EAN-8 barcodes. The current product catalog uses Code 128.
 #include <string>
 
 namespace ean8
