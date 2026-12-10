@@ -44,13 +44,19 @@ public:
     /** @brief One Bill.txt line (14 fields + '#') for the bill header and totals. */
     static std::string format(const Bill& bill);
 
-    /** @brief Parses one 14-field Bill.txt line into @p bill (its lines are left empty). */
+    /**
+     * @brief Parses a 14-field Bill.txt header. On success, @p bill receives a header with an empty line list.
+     * On failure, the caller retains the previous value of @p bill.
+     */
     static bool parse(const std::string& record, Bill& bill, std::string* error = nullptr);
 
     /** @brief One BillDetail.txt line for one product of the bill. */
     static std::string formatDetail(const std::string& billId, const BillLine& line);
 
-    /** @brief Parses one BillDetail.txt line; discountPerUnit is lineDiscount / quantity. */
+    /**
+     * @brief Reconstructs the unit discount from the rounded line discount and stored quantity.
+     * BillDetail.txt has no per-unit tax field, so the decoded line keeps its default tax value.
+     */
     static bool parseDetail(const std::string& record, std::string& billId, BillLine& line,
                             std::string* error = nullptr);
 

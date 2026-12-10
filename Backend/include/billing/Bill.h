@@ -47,14 +47,6 @@ struct BillTotals {
 };
 
 /**
- * @struct Bill
- * @brief Complete representation of a finalized or previewed customer bill.
- *
- * Corresponds to records stored in data/Bill.txt. A bill contains a unique 9-digit
- * identifier (YYMMDD + 3-digit daily sequence), customer details, reference to the
- * originating order ID, payment status, associated line items, and total figures.
- */
-/**
  * @struct BillAdjustments
  * @brief Bill-level discounts that are not tied to one product (Increment 3, requirements 8 and 15).
  */
@@ -63,6 +55,13 @@ struct BillAdjustments {
     double specialDiscount{0.0};  ///< PKR taken off by the cashier's special discount (at most 8 percent).
 };
 
+/**
+ * @struct Bill
+ * @brief A bill preview or saved receipt with product lines and totals.
+ *
+ * A finalized bill stores a nine-digit identifier and the originating order ID.
+ * Bill.txt stores the receipt header and BillDetail.txt stores its product lines.
+ */
 struct Bill {
     std::string id;              ///< Unique 9-digit Bill ID formatted as YYMMDD### (e.g., "261118001").
     std::string customerName;    ///< Name of the purchasing customer.

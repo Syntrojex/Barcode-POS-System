@@ -12,7 +12,7 @@ namespace barcodehub::billing {
 
 namespace {
 
-// Writes `lines` to `path` through a temporary file, then swaps it in (no half-written file on a crash).
+// Stage each file beside its destination. If renaming fails, fall back to overwriting by copy.
 bool writeAtomically(const std::filesystem::path& path, const std::vector<std::string>& lines, std::string* error) {
     std::error_code ec;
     if (!path.parent_path().empty()) std::filesystem::create_directories(path.parent_path(), ec);
@@ -163,7 +163,7 @@ bool BillRepository::replace(const Bill& bill, std::string* error) {
 }
 
 bool BillRepository::writeAll(const std::vector<Bill>& all, std::string* error) {
-    // The header and detail files are replaced separately, starting with the header.
+    // Replace the detail file first. If writing the header fails, the details have already been replaced.
     // Both files are rewritten in the Increment 3 format (old bills are converted on the way).
     std::vector<std::string> billLines, detailLines;
     for (const auto& b : all) {

@@ -2,12 +2,11 @@
 
 /**
  * @file BillRepository.h
- * @brief Data access object (DAO) managing atomic read and write operations for Bill.txt and BillDetail.txt.
+ * @brief Reads and writes finalized bills in Bill.txt and BillDetail.txt.
  * @author Ali Abdullah (25L-3022)
  *
- * Provides safe flat-file persistence for finalized customer bills. Uses an atomic
- * write-through-temporary-file pattern to guard against partial writes or file corruption
- * during unexpected shutdowns or power loss.
+ * Stages each file in a temporary file before replacement. Each destination is updated
+ * separately, and the copy fallback can leave a partially updated file on failure.
  */
 
 #include "billing/Bill.h"
@@ -23,8 +22,8 @@ namespace barcodehub::billing {
  * @brief Manages storage, retrieval, and identity generation for Bill domain models.
  *
  * Responsibilities:
- * - Atomic persistence: Rewrites the full bill file through a temporary `.tmp` file and
- *   atomically renames/replaces it, preventing data loss.
+ * - Staged persistence. Rewrites both files and tries to rename each temporary file
+ *   into place before falling back to a copy.
  * - Multi-line reconstruction: Parses flat lines sharing the same 9-digit Bill ID and
  *   recombines them into unified Bill aggregates containing all line items.
  * - Duplicate prevention: Rejects append operations if a bill with the same ID is already stored.
@@ -53,10 +52,10 @@ public:
     bool loadAll(std::vector<Bill>& bills, std::string* error = nullptr) const;
 
     /**
-     * @brief Atomically appends a new bill to disk.
+     * @brief Adds a new bill and rewrites the bill and detail files.
      *
      * Validates that the bill has line items, loads existing bills to ensure ID uniqueness,
-     * serializes all records to a temporary file, and performs an atomic replace.
+     * and rewrites all records through temporary files.
      *
      * @param[in] bill The Bill aggregate to append.
      * @param[out] error Optional pointer to store failure description.

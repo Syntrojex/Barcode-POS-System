@@ -7,7 +7,7 @@
  *   startDate endDate discountPercent isActive#
  *   2026-11-20 2026-11-30 10.00 true#
  *
- * Dates are YYYY-MM-DD, the percentage is 0-100 (two decimals) and isActive is true / false.
+ * Dates use YYYY-MM-DD. The percentage is greater than 0 and at most 100, and is written to two decimals.
  * This class only handles the file (SRP); deciding which season applies to a bill is done by the caller.
  */
 #include <string>
@@ -35,7 +35,10 @@ namespace barcodehub::billing
          */
         std::vector<SeasonRecord> load(std::vector<std::string> *errors = nullptr) const;
 
-        /** @brief Replaces the file with these seasons (written to a temp file first, then swapped in). */
+        /**
+         * @brief Writes seasons to a temporary file, removes the existing file, and renames the temporary file.
+         * The caller supplies validated records. Save serializes the supplied values directly.
+         */
         bool save(const std::vector<SeasonRecord> &seasons, std::string *error = nullptr) const;
 
         /** @brief "2026-11-20 2026-11-30 10.00 true#" */
