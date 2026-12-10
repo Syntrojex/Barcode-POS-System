@@ -43,6 +43,7 @@ public:
     void clearCart();
 
     const std::vector<CartItem>& cart() const noexcept;
+    // Each component sum is rounded to cents before totalPayable combines the components.
     double subtotalBeforeTax() const noexcept;
     double totalTax() const noexcept;
     double totalDiscount() const noexcept;
