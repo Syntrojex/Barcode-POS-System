@@ -315,6 +315,7 @@ ProductLoadResult ProductFileLoader::loadFrom(std::istream &in) const
             ++result.rejectedLines;
             continue;
         }
+        // Reserve an ID and barcode only after the row passes parsing and validation.
         if (seenIds.count(p.getProductID()) || seenBarcodes.count(p.getBarcode()))
         {
             result.issues.push_back({lineNo, IssueSeverity::Error,
