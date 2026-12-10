@@ -36,6 +36,7 @@ bool BillingService::preview(const std::string& orderId, Bill& bill, std::string
     result.customerName = order.customerName;
     result.orderId = order.id;
     result.paymentStatus = order::toString(order.status);
+    // Order details supply quantities. The catalog lookup supplies current prices, taxes, and discounts.
     for (const auto& detail : details) {
         order::ProductSnapshot product;
         if (!lookup_ || !lookup_(detail.productId, product))
