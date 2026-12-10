@@ -553,8 +553,8 @@ bool OrderManager::createOrder(const std::string& customerName,
 
     orders.push_back(order);
 
-    // Save detail rows first. If order saving fails, the extra detail rows are harmless
-    // only if the application does not expose orphan details; rollback them immediately.
+    // Save detail rows first, then the order header. If the header write fails,
+    // try to restore the original details and return the header write error.
     if (!writeDetailsTo(orderDetailFile_, newDetails, error)) return false;
     if (!writeOrdersTo(orderFile_, orders, error)) {
         std::string rollbackError;
