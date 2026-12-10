@@ -90,6 +90,7 @@ private:
 class ProductManager
 {
 public:
+    // Replaces the catalog with the rows that loaded successfully. A false result signals load errors.
     bool loadProducts(const std::string &filename);
     bool saveProducts(std::string *error = nullptr) const;
     void clearProducts();
