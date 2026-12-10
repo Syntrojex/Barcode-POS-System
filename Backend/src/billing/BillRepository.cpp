@@ -163,6 +163,7 @@ bool BillRepository::replace(const Bill& bill, std::string* error) {
 }
 
 bool BillRepository::writeAll(const std::vector<Bill>& all, std::string* error) {
+    // The header and detail files are replaced separately, starting with the header.
     // Both files are rewritten in the Increment 3 format (old bills are converted on the way).
     std::vector<std::string> billLines, detailLines;
     for (const auto& b : all) {
