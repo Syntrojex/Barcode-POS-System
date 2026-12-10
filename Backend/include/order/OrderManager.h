@@ -49,7 +49,8 @@ public:
     double totalPayable() const noexcept;
 
     // Creates and persists an in-progress order and its detail rows.
-    // Returns the saved Order through createdOrder when successful.
+    // On success, assigns createdOrder and clears the cart. A failed save leaves
+    // the cart available for retry.
     bool createOrder(const std::string& customerName,
                      const std::string& customerContact,
                      Order& createdOrder,
