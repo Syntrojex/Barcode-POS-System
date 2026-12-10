@@ -67,6 +67,7 @@ void CategoryIdRule::check(const Product &p, ValidationReport &r) const
         r.errors.push_back("barcode '" + p.getBarcode() + "' must start with its category id " + c);
 }
 
+// This rule checks only that a path was supplied. Code that opens the image handles file access errors.
 void BarcodePathRule::check(const Product &p, ValidationReport &r) const
 {
     if (p.getBarcodeFilePath().empty())
