@@ -50,7 +50,10 @@ public:
     /** @brief One BillDetail.txt line for one product of the bill. */
     static std::string formatDetail(const std::string& billId, const BillLine& line);
 
-    /** @brief Parses one BillDetail.txt line; discountPerUnit is lineDiscount / quantity. */
+    /**
+     * @brief Reconstructs the unit discount from the rounded line discount and stored quantity.
+     * BillDetail.txt has no per-unit tax field, so the decoded line keeps its default tax value.
+     */
     static bool parseDetail(const std::string& record, std::string& billId, BillLine& line,
                             std::string* error = nullptr);
 
