@@ -95,6 +95,7 @@ public:
     bool saveProducts(std::string *error = nullptr) const;
     void clearProducts();
 
+    // Lookup results point into the catalog and become invalid when it is reloaded or cleared.
     const Product *searchByBarcode(const std::string &barcode) const;
     const Product *searchByID(int id) const;
     const Product *searchByCode(const std::string &code) const; // barcode, then id, then acronym
