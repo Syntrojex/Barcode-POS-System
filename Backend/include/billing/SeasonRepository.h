@@ -35,7 +35,10 @@ namespace barcodehub::billing
          */
         std::vector<SeasonRecord> load(std::vector<std::string> *errors = nullptr) const;
 
-        /** @brief Replaces the file with these seasons (written to a temp file first, then swapped in). */
+        /**
+         * @brief Writes seasons to a temporary file, removes the existing file, and renames the temporary file.
+         * The caller supplies validated records. Save serializes the supplied values directly.
+         */
         bool save(const std::vector<SeasonRecord> &seasons, std::string *error = nullptr) const;
 
         /** @brief "2026-11-20 2026-11-30 10.00 true#" */
