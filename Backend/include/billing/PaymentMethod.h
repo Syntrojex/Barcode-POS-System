@@ -113,7 +113,7 @@ public:
     void add(std::unique_ptr<IPaymentMethod> method);
 
     /**
-     * @brief Retrieves the payment processor corresponding to the requested payment mode.
+     * @brief Retrieves the first registered processor for the requested payment mode.
      * @param mode Target payment mode.
      * @return Non-owning pointer to the matching processor, or nullptr if unsupported.
      */
