@@ -13,6 +13,7 @@ bool validMerchant(const std::string& name) {
     return name.find('#') == std::string::npos;
 }
 
+// Card and wallet processing validates the merchant label locally.
 PaymentResult electronic(const PaymentRequest& request, const char* what) {
     PaymentResult result;
     if (!validMerchant(request.merchant)) {
