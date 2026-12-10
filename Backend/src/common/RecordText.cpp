@@ -9,6 +9,7 @@
 
 namespace barcodehub::common {
 
+// A bare hyphen represents an empty field. Escape a literal hyphen to distinguish the two.
 std::string encodeField(const std::string& text) {
     if (text.empty()) return "-";
     if (text == "-") return "%2D";
