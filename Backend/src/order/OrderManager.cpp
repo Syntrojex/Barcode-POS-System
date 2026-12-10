@@ -401,6 +401,7 @@ bool OrderManager::addToCart(const ProductSnapshot& product, double quantity,
     });
 
     if (found != cart_.end()) {
+        // Validate the total cart quantity against the latest snapshot of available stock.
         const double combined = found->quantity + quantity;
         if (!validateProduct(product, combined, error)) return false;
         found->product = product;
