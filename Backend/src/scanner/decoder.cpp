@@ -164,6 +164,7 @@ bool Decoder::scanLines(const GrayImage &g, bool vertical, std::string &code, in
                 double before = 0, len = 0;
                 for (std::size_t k = 0; k < start; ++k) before += runs[k];
                 for (double r : candidate) len += r;
+                // Remove the synthetic padding to recover positions in the original image.
                 const double a = firstEdge + before - pad, b = a + len; // along the scan line
                 const double mid = (from + to) / 2.0, half = len * 0.25; // box height ~ barcode aspect
                 hit_.valid = true;
