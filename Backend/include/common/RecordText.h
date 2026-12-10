@@ -23,6 +23,7 @@ std::string formatQuantity(double value);                     // 3 decimals, tra
 // After scaling to minor units, halfway cases round away from zero.
 double roundMoney(double value);                              // to 2 decimals
 
+// Each call samples local time independently. Reads across midnight can belong to different days.
 std::string currentDate();                                    // YYYY-MM-DD, local time
 std::string currentTime();                                    // HH:MM:SS, local time
 
