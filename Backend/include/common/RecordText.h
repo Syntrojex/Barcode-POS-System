@@ -20,6 +20,7 @@ bool splitRecord(const std::string& rawLine, std::vector<std::string>& tokens);
 bool parseNumber(const std::string& token, double& value);   // whole token, finite numbers only
 std::string formatMoney(double value);                        // 2 decimals, '.' always
 std::string formatQuantity(double value);                     // 3 decimals, trailing zeros removed
+// After scaling to minor units, halfway cases round away from zero.
 double roundMoney(double value);                              // to 2 decimals
 
 std::string currentDate();                                    // YYYY-MM-DD, local time
