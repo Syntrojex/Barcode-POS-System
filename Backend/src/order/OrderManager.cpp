@@ -401,6 +401,7 @@ bool OrderManager::addToCart(const ProductSnapshot& product, double quantity,
     });
 
     if (found != cart_.end()) {
+        // Validate the total cart quantity against the latest snapshot of available stock.
         const double combined = found->quantity + quantity;
         if (!validateProduct(product, combined, error)) return false;
         found->product = product;
@@ -656,6 +657,7 @@ bool OrderManager::saveCartToOrder(const std::string& orderId,
     if (!found->isValid(error)) return false;
 
     const auto oldDetails = details;
+    // Keep the previous rows available for rollback while replacing this order's cart details.
     details.erase(std::remove_if(details.begin(), details.end(), [&](const OrderDetail& d) {
         return d.orderId == orderId;
     }), details.end());

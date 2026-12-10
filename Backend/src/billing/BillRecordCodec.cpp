@@ -112,6 +112,7 @@ bool BillRecordCodec::parseDetail(const std::string& record, std::string& billId
 }
 
 // ------------------------------------------------------------- old Increment 2 Bill.txt
+// Legacy rows store bill header fields alongside a single product line.
 bool BillRecordCodec::parseLegacy(const std::string& record, Bill& header, BillLine& line,
                                   std::string* error) {
     std::vector<std::string> t;

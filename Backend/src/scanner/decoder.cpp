@@ -17,6 +17,7 @@ std::vector<double> Decoder::lineRuns(const std::vector<float> &line, double &fi
     for (std::size_t i = 0; i + 1 < line.size(); ++i)
     {
         const float a = line[i], b = line[i + 1];
+        // Interpolate the threshold crossing between neighboring pixels to estimate the edge.
         if ((a < T) != (b < T))
             edges.push_back(static_cast<double>(i) + (T - a) / (b - a));
     }
@@ -163,6 +164,7 @@ bool Decoder::scanLines(const GrayImage &g, bool vertical, std::string &code, in
                 double before = 0, len = 0;
                 for (std::size_t k = 0; k < start; ++k) before += runs[k];
                 for (double r : candidate) len += r;
+                // Remove the synthetic padding to recover positions in the original image.
                 const double a = firstEdge + before - pad, b = a + len; // along the scan line
                 const double mid = (from + to) / 2.0, half = len * 0.25; // box height ~ barcode aspect
                 hit_.valid = true;

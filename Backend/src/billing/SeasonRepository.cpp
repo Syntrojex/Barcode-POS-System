@@ -10,7 +10,7 @@ namespace barcodehub::billing
 {
     namespace
     {
-        // YYYY-MM-DD with a real month (01-12) and day (01-31).
+        // Validate the ISO date shape and basic ranges without applying month-specific limits.
         bool isDate(const std::string &s)
         {
             if (s.size() != 10 || s[4] != '-' || s[7] != '-')

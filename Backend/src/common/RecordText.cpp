@@ -9,6 +9,7 @@
 
 namespace barcodehub::common {
 
+// A bare hyphen represents an empty field. Escape a literal hyphen to distinguish the two.
 std::string encodeField(const std::string& text) {
     if (text.empty()) return "-";
     if (text == "-") return "%2D";
@@ -47,6 +48,7 @@ bool decodeField(const std::string& token, std::string& out) {
 bool splitRecord(const std::string& rawLine, std::vector<std::string>& tokens) {
     tokens.clear();
     std::string line = rawLine;
+    // Permit trailing whitespace after the record terminator, including a Windows carriage return.
     while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back()))) line.pop_back();
     if (line.empty() || line.back() != '#') return false;
     line.pop_back();

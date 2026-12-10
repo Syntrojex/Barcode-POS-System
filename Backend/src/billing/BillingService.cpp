@@ -162,6 +162,7 @@ bool BillingService::rebill(const std::string& orderId, const PaymentRequest& pa
     const PaymentResult paid = method->process(payment, result.totals.payable);
     if (!paid.ok) return fail(error, paid.error);
 
+    // Keep the original receipt identifier and timestamp when recalculating a paid order.
     result.id = old->id;
     result.date = old->date;
     result.time = old->time;
