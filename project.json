@@ -9,7 +9,7 @@
   },
   "development": {
     "methodology": "Incremental Development",
-    "repository": "Syntrojex/Bar-Code-System-CPP",
+    "repository": "Syntrojex/Barcode-POS-System",
     "default_branch": "main"
   },
   "team": [
