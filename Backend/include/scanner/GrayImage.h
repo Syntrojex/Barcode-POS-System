@@ -1,6 +1,5 @@
 #pragma once
-// A plain 8-bit grayscale picture (row-major). The scanner works on this type only, so the
-// decoder has no dependency on Qt or OpenCV and is easy to unit-test.
+
 #include <cstdint>
 #include <vector>
 
