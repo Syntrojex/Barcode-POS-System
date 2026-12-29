@@ -17,7 +17,6 @@ int main(int argc, char *argv[])
     app.setFont(f);
     app.setStyleSheet(Theme::styleSheet());
 
-    // Sign in, run the POS, and return to sign-in after "Log out".
     while (true)
     {
         UserRole role = UserRole::Cashier;
@@ -28,6 +27,6 @@ int main(int argc, char *argv[])
         w.show();
         app.exec();
         if (!w.loggedOut())
-            return 0; // "Exit" closes the app
+            return 0;
     }
 }
