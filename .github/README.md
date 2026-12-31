@@ -134,7 +134,7 @@ Barcode-POS-System/
 | [Increment 1](Project-Planning/Increment-1.md) | Barcode generator and reader |
 | [Increment 2](Project-Planning/Increment-2.md) | Point of Sale system |
 | [Increment 3](Project-Planning/Increment-3.md) | Inventory, discounts, reporting, and advanced billing |
-| [Changelog](CHANGELOG.md) | History of notable changes |
+| [Changelog](./CHANGELOG.md) | History of notable changes |
 
 ---
 
